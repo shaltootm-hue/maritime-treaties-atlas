@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --surface-muted: #eef2f6;
+  --surface-hover: #e6ecf2;
+  --border: #d8e1e8;
+  --text: #0f172a;
+  --text-muted: #52637a;
+  --primary: #0369a1;
+  --primary-fg: #ffffff;
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --un-accent: #0f766e;
+  --ocean-fill: #e0f2fe;
+  --ocean-stroke: #bae6fd;
+
+  --cat-un: #0f766e;
+  --cat-gov: #0369a1;
+  --cat-safety: #2563eb;
+  --cat-env: #059669;
+  --cat-liab: #d97706;
+  --cat-sec: #475569;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #111b2e;
+  --surface-muted: #18253d;
+  --surface-hover: #1f2f4d;
+  --border: #253654;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #38bdf8;
+  --primary-fg: #082f49;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --un-accent: #2dd4bf;
+  --ocean-fill: #0f1e36;
+  --ocean-stroke: #1e3a5f;
+
+  --cat-un: #2dd4bf;
+  --cat-gov: #38bdf8;
+  --cat-safety: #60a5fa;
+  --cat-env: #34d399;
+  --cat-liab: #fbbf24;
+  --cat-sec: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.matrix-th {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  max-height: 175px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+
+.country-path {
+  transition: fill 160ms ease, opacity 140ms ease;
+  cursor: pointer;
+}
+.country-path:hover {
+  filter: brightness(1.12);
+}
+.country-path.unmatched {
+  cursor: default;
+}
+.country-path.unmatched:hover {
+  filter: none;
+}
+
+.pin-dot {
+  transition: r 140ms ease, fill 160ms ease;
+  cursor: pointer;
+}
+
+.map-canvas {
+  touch-action: none;
+  user-select: none;
+}
