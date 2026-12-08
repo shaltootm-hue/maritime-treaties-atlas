@@ -27,6 +27,8 @@
   --cat-env: #0E6B64;
   --cat-liab: #B4690E;
   --cat-sec: #526071;
+  --compass-ink: #0F1E2E;
+  --lookup-bg: #F8F7F4;
 }
 
 [data-theme="dark"] {
@@ -56,6 +58,8 @@
   --cat-env: #22A89C;
   --cat-liab: #E0912B;
   --cat-sec: #93A8B8;
+  --compass-ink: #D8E4EE;
+  --lookup-bg: #0C1E2E;
 }
 
 * {

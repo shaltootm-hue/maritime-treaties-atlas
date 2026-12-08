@@ -33,6 +33,7 @@ import ConventionsView from './components/ConventionsView';
 import CompareView from './components/CompareView';
 import MatrixView from './components/MatrixView';
 import AnalyticsView from './components/AnalyticsView';
+import PortolanCompassBackdrop from './components/PortolanCompassBackdrop';
 
 const TABS = [
   { id: 'map', label: 'Atlas', icon: Globe },
@@ -383,8 +384,13 @@ export default function App() {
         {/* Calm Editorial Landing View (default / when no view query param is set) */}
         {tab === 'home' && (
           <div className="space-y-12 sm:space-y-16">
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-              <div className="lg:col-span-7 space-y-5">
+            <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end py-2 sm:py-4">
+              {/* Clipped Portolan Compass Rose & Rhumb Lines Backdrop */}
+              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <PortolanCompassBackdrop />
+              </div>
+
+              <div className="relative z-10 lg:col-span-7 space-y-5">
                 <div
                   className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-semibold"
                   style={{ color: 'var(--primary)' }}
@@ -428,8 +434,8 @@ export default function App() {
 
               {/* Universal Instant Search */}
               <div
-                className="lg:col-span-5 p-5 sm:p-6 border space-y-3"
-                style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+                className="relative z-20 lg:col-span-5 p-5 sm:p-6 border space-y-3"
+                style={{ backgroundColor: 'var(--lookup-bg)', borderColor: 'var(--border)' }}
                 ref={omniRef}
               >
                 <label
