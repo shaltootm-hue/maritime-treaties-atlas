@@ -42,12 +42,34 @@ export default function WorldMapView({
     []
   );
 
+  const featuredConvIndices = useMemo(
+    () => new Set(QUICK_MAP_CONVENTIONS.map((q) => q.idx)),
+    []
+  );
+
   function clamp(k, tx, ty) {
     if (k <= 1) return { k: 1, tx: 0, ty: 0 };
     return {
       k,
       tx: Math.min(0, Math.max(960 * (1 - k), tx)),
       ty: Math.min(0, Math.max(500 * (1 - k), ty)),
+    };
+  }
+
+  function clientToSvgPoint(clientX, clientY) {
+    if (!svgRef.current) return { x: 480, y: 250 };
+    const ctm = svgRef.current.getScreenCTM();
+    if (ctm) {
+      const pt = svgRef.current.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const svgPt = pt.matrixTransform(ctm.inverse());
+      return { x: svgPt.x, y: svgPt.y };
+    }
+    const rect = svgRef.current.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * 960,
+      y: ((clientY - rect.top) / rect.height) * 500,
     };
   }
 
@@ -65,18 +87,16 @@ export default function WorldMapView({
 
   function handleWheel(e) {
     e.preventDefault();
-    if (!svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * 960;
-    const cy = ((e.clientY - rect.top) / rect.height) * 500;
-    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, cx, cy);
+    const { x, y } = clientToSvgPoint(e.clientX, e.clientY);
+    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, x, y);
   }
 
   function handlePointerDown(e) {
-    if (e.target.closest('button') || e.target.closest('input')) return;
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('select')) return;
+    const startPt = clientToSvgPoint(e.clientX, e.clientY);
     dragRef.current = {
-      sx: e.clientX,
-      sy: e.clientY,
+      sx: startPt.x,
+      sy: startPt.y,
       otx: transform.tx,
       oty: transform.ty,
     };
@@ -84,9 +104,9 @@ export default function WorldMapView({
 
   function handlePointerMove(e) {
     if (!dragRef.current || !svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    const dx = ((e.clientX - dragRef.current.sx) / rect.width) * 960;
-    const dy = ((e.clientY - dragRef.current.sy) / rect.height) * 500;
+    const curPt = clientToSvgPoint(e.clientX, e.clientY);
+    const dx = curPt.x - dragRef.current.sx;
+    const dy = curPt.y - dragRef.current.sy;
     setActiveRegion('');
     setTransform((prev) => clamp(prev.k, dragRef.current.otx + dx, dragRef.current.oty + dy));
   }
@@ -143,241 +163,194 @@ export default function WorldMapView({
   const pinR = Math.max(1.8, 3.6 / Math.sqrt(transform.k));
   const ringR = Math.max(2.8, 5.4 / Math.sqrt(transform.k));
 
+  const treatySelectValue = featuredConvIndices.has(mapConvIdx)
+    ? `featured:${mapConvIdx}`
+    : String(mapConvIdx);
+
   return (
-    <div className="space-y-3.5">
-      {/* Controls Bar */}
+    <div className="space-y-2.5">
+      {/* Single Slim Consolidated Toolbar */}
       <div
-        className="rounded-xs border p-3 sm:p-4 space-y-3"
+        role="toolbar"
+        aria-label="Atlas map controls"
+        className="border px-2.5 py-2 flex flex-wrap lg:flex-nowrap items-center gap-2"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="flex flex-col md:flex-row gap-2.5 md:items-center justify-between">
-          <div
-            className="inline-flex p-1 rounded-xs border self-start shrink-0"
-            style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+        {/* Mode Segmented Toggle */}
+        <div
+          className="inline-flex border shrink-0"
+          style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+        >
+          <button
+            type="button"
+            onClick={() => setMapMode('convention')}
+            aria-pressed={mapMode === 'convention'}
+            className="px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+            style={
+              mapMode === 'convention'
+                ? { backgroundColor: 'var(--surface)', color: 'var(--text)', fontWeight: 600 }
+                : { color: 'var(--text-muted)' }
+            }
           >
-            <button
-              onClick={() => setMapMode('convention')}
-              className="px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer"
-              style={
-                mapMode === 'convention'
-                  ? { backgroundColor: 'var(--surface)', color: 'var(--text)' }
-                  : { color: 'var(--text-muted)' }
-              }
-            >
-              By Convention
-            </button>
-            <button
-              onClick={() => setMapMode('heatmap')}
-              className="px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer"
-              style={
-                mapMode === 'heatmap'
-                  ? { backgroundColor: 'var(--surface)', color: 'var(--text)' }
-                  : { color: 'var(--text-muted)' }
-              }
-            >
-              Coverage Heatmap
-            </button>
-          </div>
-
-          {mapMode === 'convention' ? (
-            <div className="flex-1 min-w-0 flex flex-col sm:flex-row gap-2">
-              <select
-                value={mapConvIdx}
-                onChange={(e) => setMapConvIdx(Number(e.target.value))}
-                className="flex-1 min-w-0 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xs border focus:outline-none"
-                style={{
-                  backgroundColor: 'var(--bg)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)',
-                }}
-              >
-                {CATEGORIES.map((cat) => (
-                  <optgroup key={cat} label={cat}>
-                    {CONVENTIONS.filter((c) => c.c === cat).map((c) => (
-                      <option key={c.i} value={c.i}>
-                        [{c.o}] {c.n} — {c.ratified} parties
-                        {c.denounced ? ` (${c.denounced} den.)` : ''}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-              <select
-                value=""
-                onChange={(e) => {
-                  if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
-                }}
-                className="sm:w-48 px-2.5 py-1.5 text-xs rounded-xs border"
-                style={{
-                  backgroundColor: 'var(--bg)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)',
-                }}
-              >
-                <option value="">Inspect a state...</option>
-                {sortedEntitiesAlpha.map((e) => (
-                  <option key={e.idx} value={e.idx}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div className="flex-1 min-w-0 flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
-              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                {['ALL', ...CATEGORIES].map((cat) => {
-                  const active = mapHeatmapCat === cat;
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => setMapHeatmapCat(cat)}
-                      className="px-2.5 py-1 text-xs rounded-md whitespace-nowrap cursor-pointer transition-colors"
-                      style={
-                        active
-                          ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)', fontWeight: 500 }
-                          : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }
-                      }
-                    >
-                      {cat === 'ALL' ? `All ${TOTAL_CONVS}` : cat}
-                    </button>
-                  );
-                })}
-              </div>
-              <select
-                value=""
-                onChange={(e) => {
-                  if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
-                }}
-                className="sm:w-44 px-2.5 py-1.5 text-xs rounded-xs border shrink-0"
-                style={{
-                  backgroundColor: 'var(--bg)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)',
-                }}
-              >
-                <option value="">Inspect a state...</option>
-                {sortedEntitiesAlpha.map((e) => (
-                  <option key={e.idx} value={e.idx}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+            By Convention
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapMode('heatmap')}
+            aria-pressed={mapMode === 'heatmap'}
+            className="px-2.5 py-1 text-xs font-medium border-l transition-colors cursor-pointer whitespace-nowrap"
+            style={
+              mapMode === 'heatmap'
+                ? {
+                    backgroundColor: 'var(--surface)',
+                    color: 'var(--text)',
+                    fontWeight: 600,
+                    borderColor: 'var(--border)',
+                  }
+                : { color: 'var(--text-muted)', borderColor: 'var(--border)' }
+            }
+          >
+            Coverage Heatmap
+          </button>
         </div>
 
-        {mapMode === 'convention' && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <span className="text-xs shrink-0 mr-1" style={{ color: 'var(--text-muted)' }}>
-              Featured:
-            </span>
-            {QUICK_MAP_CONVENTIONS.map((q) => {
-              const active = mapConvIdx === q.idx;
-              return (
-                <button
-                  key={q.idx}
-                  onClick={() => setMapConvIdx(q.idx)}
-                  className="px-2.5 py-1 text-xs rounded-md whitespace-nowrap transition-colors cursor-pointer"
-                  style={
-                    active
-                      ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)', fontWeight: 500 }
-                      : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }
-                  }
-                >
-                  {q.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Map + Inspector */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div
-          className="lg:col-span-8 rounded-xs border overflow-hidden flex flex-col"
-          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-        >
-          {/* Map Toolbar */}
-          <div
-            className="px-3 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs"
-            style={{ borderColor: 'var(--border)' }}
+        {/* Treaty or Heatmap Domain Selector */}
+        {mapMode === 'convention' ? (
+          <select
+            aria-label="Select convention"
+            value={treatySelectValue}
+            onChange={(e) => {
+              const raw = e.target.value.replace(/^featured:/, '');
+              setMapConvIdx(Number(raw));
+            }}
+            className="flex-1 min-w-[200px] px-2.5 py-1 text-xs sm:text-[13px] font-medium border"
+            style={{
+              backgroundColor: 'var(--bg)',
+              borderColor: 'var(--border)',
+              color: 'var(--text)',
+            }}
           >
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-              {REGIONS.map((r) => {
-                const active = activeRegion === r.id;
+            <optgroup label="Featured Conventions">
+              {QUICK_MAP_CONVENTIONS.map((q) => {
+                const c = CONVENTIONS[q.idx];
                 return (
-                  <button
-                    key={r.id}
-                    onClick={() => {
-                      setActiveRegion(r.id);
-                      setTransform(clamp(r.k, r.tx, r.ty));
-                    }}
-                    className="px-2 py-1 rounded-md whitespace-nowrap transition-colors cursor-pointer"
-                    style={
-                      active
-                        ? {
-                            backgroundColor: 'color-mix(in srgb, var(--primary) 15%, transparent)',
-                            color: 'var(--primary)',
-                            fontWeight: 500,
-                          }
-                        : { color: 'var(--text-muted)' }
-                    }
-                  >
-                    {r.label}
-                  </button>
+                  <option key={`featured-${q.idx}`} value={`featured:${q.idx}`}>
+                    ★ [{c.o}] {q.label} — {c.ratified} parties
+                    {c.denounced ? ` (${c.denounced} den.)` : ''}
+                  </option>
                 );
               })}
-            </div>
+            </optgroup>
+            {CATEGORIES.map((cat) => (
+              <optgroup key={cat} label={cat}>
+                {CONVENTIONS.filter((c) => c.c === cat).map((c) => (
+                  <option key={c.i} value={String(c.i)}>
+                    [{c.o}] {c.n} — {c.ratified} parties
+                    {c.denounced ? ` (${c.denounced} den.)` : ''}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        ) : (
+          <select
+            aria-label="Select coverage domain"
+            value={mapHeatmapCat}
+            onChange={(e) => setMapHeatmapCat(e.target.value)}
+            className="flex-1 min-w-[200px] px-2.5 py-1 text-xs sm:text-[13px] font-medium border"
+            style={{
+              backgroundColor: 'var(--bg)',
+              borderColor: 'var(--border)',
+              color: 'var(--text)',
+            }}
+          >
+            <option value="ALL">All {TOTAL_CONVS} Instruments (UN + IMO)</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+        )}
 
-            <div className="flex items-center gap-2 shrink-0">
-              <label
-                className="inline-flex items-center gap-1.5 text-xs cursor-pointer select-none"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <input
-                  type="checkbox"
-                  checked={showPins}
-                  onChange={(e) => setShowPins(e.target.checked)}
-                  className="cursor-pointer"
-                  style={{ accentColor: 'var(--primary)' }}
-                />
-                <span>Flag &amp; Island Pins (34)</span>
-              </label>
+        {/* Region Selector */}
+        <select
+          aria-label="Zoom to region"
+          value={activeRegion}
+          onChange={(e) => {
+            const r = REGIONS.find((reg) => reg.id === e.target.value);
+            if (r) {
+              setActiveRegion(r.id);
+              setTransform(clamp(r.k, r.tx, r.ty));
+            }
+          }}
+          className="w-36 sm:w-40 px-2 py-1 text-xs border shrink-0"
+          style={{
+            backgroundColor: 'var(--bg)',
+            borderColor: 'var(--border)',
+            color: 'var(--text)',
+          }}
+        >
+          {activeRegion === '' && (
+            <option value="" disabled>
+              Region: Custom
+            </option>
+          )}
+          {REGIONS.map((r) => (
+            <option key={r.id} value={r.id}>
+              Region: {r.label}
+            </option>
+          ))}
+        </select>
 
-              <div
-                className="inline-flex items-center rounded-md border overflow-hidden"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
-              >
-                <button
-                  onClick={() => zoomBy(1 / 1.4)}
-                  className="px-2 py-1 cursor-pointer font-mono hover:opacity-80"
-                  title="Zoom out"
-                >
-                  −
-                </button>
-                <button
-                  onClick={() => {
-                    setActiveRegion('world');
-                    setTransform({ k: 1, tx: 0, ty: 0 });
-                  }}
-                  className="px-2 py-1 cursor-pointer border-x tabular-nums"
-                  style={{ borderColor: 'var(--border)' }}
-                  title="Reset zoom"
-                >
-                  {Math.round(transform.k * 100)}%
-                </button>
-                <button
-                  onClick={() => zoomBy(1.4)}
-                  className="px-2 py-1 cursor-pointer font-mono hover:opacity-80"
-                  title="Zoom in"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
+        {/* Inspect State Selector */}
+        <select
+          aria-label="Inspect a state"
+          value=""
+          onChange={(e) => {
+            if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
+          }}
+          className="w-40 sm:w-44 px-2 py-1 text-xs border shrink-0"
+          style={{
+            backgroundColor: 'var(--bg)',
+            borderColor: 'var(--border)',
+            color: 'var(--text)',
+          }}
+        >
+          <option value="">Inspect a state...</option>
+          {sortedEntitiesAlpha.map((e) => (
+            <option key={e.idx} value={e.idx}>
+              {e.name}
+            </option>
+          ))}
+        </select>
 
+        {/* Flag & Island Pins Toggle */}
+        <label
+          className="inline-flex items-center gap-1.5 px-2 py-1 text-xs border cursor-pointer select-none whitespace-nowrap shrink-0"
+          style={{
+            borderColor: 'var(--border)',
+            backgroundColor: 'var(--bg)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={showPins}
+            onChange={(e) => setShowPins(e.target.checked)}
+            className="cursor-pointer"
+            style={{ accentColor: 'var(--primary)' }}
+          />
+          <span>Flag &amp; Island Pins</span>
+        </label>
+      </div>
+
+      {/* Map + Inspector Grid — Sized to occupy >= 80% of desktop viewport height above the fold */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-146px)] lg:min-h-[640px]">
+        <div
+          className="lg:col-span-8 border overflow-hidden flex flex-col lg:h-full"
+          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+        >
           {/* SVG Canvas */}
           <div
             ref={stageRef}
@@ -389,23 +362,20 @@ export default function WorldMapView({
               handlePointerUp();
               setTooltip(null);
             }}
-            className="relative w-full map-canvas overflow-hidden"
-            style={{ aspectRatio: '960 / 500', backgroundColor: 'var(--bg)' }}
+            className="relative flex-1 w-full min-h-[360px] map-canvas admiralty-grid-bg overflow-hidden"
           >
-            <svg ref={svgRef} viewBox="0 0 960 500" className="w-full h-full block">
-              <defs>
-                <pattern id="admiralty-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 40 0 L 0 0 0 40"
-                    fill="none"
-                    stroke="var(--ocean-stroke)"
-                    strokeWidth="0.6"
-                    strokeOpacity="0.6"
-                    strokeDasharray="2,3"
-                  />
-                </pattern>
-              </defs>
-              <rect width="960" height="500" fill="url(#admiralty-grid)" />
+            <svg
+              ref={svgRef}
+              viewBox="0 0 960 500"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label={
+                mapMode === 'convention'
+                  ? `World map showing ratification status for ${currentConv.n}`
+                  : `World map showing ratification coverage heatmap for ${mapHeatmapCat}`
+              }
+              className="w-full h-full block"
+            >
               <g transform={`translate(${transform.tx},${transform.ty}) scale(${transform.k})`}>
                 <path
                   d={mapData.sphere}
@@ -493,20 +463,24 @@ export default function WorldMapView({
               const domSt = getEntityDomainStats(ent, mapHeatmapCat);
               return (
                 <div
-                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2 rounded-xs border shadow-lg text-xs"
+                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2 border text-xs"
                   style={{
                     left: tooltip.x,
                     top: tooltip.y,
                     backgroundColor: 'var(--surface)',
-                    borderColor: 'var(--border)',
+                    borderColor: 'var(--border-strong)',
                   }}
                 >
                   <div className="font-semibold flex items-center gap-1.5">
                     <span>{ent.name}</span>
                     {tooltip.isPin && (
                       <span
-                        className="px-1 rounded text-[10px] font-normal"
-                        style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}
+                        className="px-1 text-[10px] font-mono uppercase border"
+                        style={{
+                          backgroundColor: 'var(--surface-muted)',
+                          borderColor: 'var(--border)',
+                          color: 'var(--text-muted)',
+                        }}
                       >
                         Pin
                       </span>
@@ -545,27 +519,27 @@ export default function WorldMapView({
               );
             })()}
 
-            {/* Legend */}
+            {/* Legend (Bottom-Left) */}
             <div
-              className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1.5 rounded-xs border text-xs flex flex-wrap items-center gap-x-3 gap-y-1 backdrop-blur"
+              className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1.5 border text-xs flex flex-wrap items-center gap-x-3 gap-y-1"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--surface) 90%, transparent)',
+                backgroundColor: 'color-mix(in srgb, var(--surface) 92%, transparent)',
                 borderColor: 'var(--border)',
               }}
             >
               {mapMode === 'convention' ? (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: 'var(--success)' }} />
+                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--success)' }} />
                     Ratified
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm inline-block" style={{ backgroundColor: 'var(--warning)' }} />
+                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--warning)' }} />
                     Denounced
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span
-                      className="w-3 h-3 rounded-sm border inline-block"
+                      className="w-2.5 h-2.5 border inline-block"
                       style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
                     />
                     Not Party
@@ -583,7 +557,7 @@ export default function WorldMapView({
                   ].map(([lbl, col, op]) => (
                     <span key={lbl} className="inline-flex items-center gap-1">
                       <span
-                        className="w-3 h-3 rounded-sm inline-block"
+                        className="w-2.5 h-2.5 inline-block"
                         style={{ backgroundColor: col, opacity: op }}
                       />
                       {lbl}
@@ -592,11 +566,52 @@ export default function WorldMapView({
                 </>
               )}
             </div>
+
+            {/* Floating Zoom Controls (Bottom-Right) */}
+            <div
+              className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center border text-xs font-mono"
+              style={{
+                borderColor: 'var(--border)',
+                backgroundColor: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => zoomBy(1 / 1.4)}
+                className="px-2.5 py-1.5 cursor-pointer hover:opacity-75"
+                aria-label="Zoom out"
+                title="Zoom out"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveRegion('world');
+                  setTransform({ k: 1, tx: 0, ty: 0 });
+                }}
+                className="px-2.5 py-1.5 cursor-pointer border-x tabular-nums hover:opacity-75"
+                style={{ borderColor: 'var(--border)' }}
+                aria-label="Reset zoom to 100%"
+                title="Reset zoom"
+              >
+                {Math.round(transform.k * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() => zoomBy(1.4)}
+                className="px-2.5 py-1.5 cursor-pointer hover:opacity-75"
+                aria-label="Zoom in"
+                title="Zoom in"
+              >
+                +
+              </button>
+            </div>
           </div>
 
           {/* Bottom Summary Bar */}
           <div
-            className="px-3.5 py-2.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+            className="px-3.5 py-2 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shrink-0"
             style={{ borderColor: 'var(--border)' }}
           >
             {mapMode === 'convention' ? (
@@ -614,7 +629,7 @@ export default function WorldMapView({
                   )}
                 </div>
                 <div
-                  className="w-full sm:w-44 h-2 rounded-full overflow-hidden flex shrink-0"
+                  className="w-full sm:w-44 h-2 overflow-hidden flex shrink-0"
                   style={{ backgroundColor: 'var(--surface-muted)' }}
                 >
                   <div
@@ -649,18 +664,20 @@ export default function WorldMapView({
 
         {/* Right Country Inspector */}
         <aside
-          className="lg:col-span-4 rounded-xs border overflow-hidden flex flex-col"
+          aria-label="State inspection panel"
+          className="lg:col-span-4 border overflow-hidden flex flex-col lg:h-full"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
-          <div className="p-4 border-b space-y-3" style={{ borderColor: 'var(--border)' }}>
+          <div className="p-3.5 border-b space-y-2.5 shrink-0" style={{ borderColor: 'var(--border)' }}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h2 className="text-base font-semibold truncate">{selectedEntity.name}</h2>
+                  <h1 className="text-base font-semibold truncate">{selectedEntity.name}</h1>
                   <span
-                    className="px-1.5 py-0.5 text-xs rounded font-medium"
+                    className="px-1.5 py-0.5 text-xs font-mono font-semibold border"
                     style={{
-                      backgroundColor: 'color-mix(in srgb, var(--primary) 12%, transparent)',
+                      backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
+                      borderColor: 'color-mix(in srgb, var(--primary) 30%, transparent)',
                       color: 'var(--primary)',
                     }}
                   >
@@ -675,8 +692,9 @@ export default function WorldMapView({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => onOpenFullState(selectedEntity.idx)}
-                className="px-2 py-1 text-xs font-medium rounded-md border shrink-0 cursor-pointer hover:opacity-80"
+                className="px-2.5 py-1 text-xs font-mono border shrink-0 cursor-pointer hover:opacity-80"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 Full Profile →
@@ -685,7 +703,7 @@ export default function WorldMapView({
 
             {mapMode === 'convention' && (
               <div
-                className="p-2.5 rounded-xs border flex items-center justify-between gap-2"
+                className="p-2.5 border flex items-center justify-between gap-2"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 <div className="min-w-0">
@@ -706,11 +724,11 @@ export default function WorldMapView({
                     {cs.cat}
                   </span>
                   <div
-                    className="flex-1 h-1.5 rounded-full overflow-hidden"
+                    className="flex-1 h-1.5 overflow-hidden"
                     style={{ backgroundColor: 'var(--surface-muted)' }}
                   >
                     <div
-                      className="h-full rounded-full"
+                      className="h-full"
                       style={{ width: `${cs.pct}%`, backgroundColor: CAT_COLORS[cs.cat] }}
                     />
                   </div>
@@ -722,23 +740,25 @@ export default function WorldMapView({
             </div>
           </div>
 
-          <div className="p-3 border-b space-y-2" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-center gap-1">
+          <div className="p-2.5 border-b space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex items-center border" style={{ borderColor: 'var(--border)' }}>
               {[
                 ['ALL', 'All'],
                 ['x', `✓ ${selectedEntity.ratified}`],
                 ['d', `d ${selectedEntity.denounced}`],
                 ['.', `· ${selectedEntity.notParty}`],
-              ].map(([val, lbl]) => (
+              ].map(([val, lbl], i) => (
                 <button
+                  type="button"
                   key={val}
                   onClick={() => setInspFilter(val)}
-                  className="flex-1 px-2 py-1 text-xs font-medium rounded-md cursor-pointer"
-                  style={
-                    inspFilter === val
-                      ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }
-                      : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }
-                  }
+                  className="flex-1 px-2 py-1 text-xs font-mono font-medium cursor-pointer transition-colors"
+                  style={{
+                    borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
+                    ...(inspFilter === val
+                      ? { backgroundColor: 'var(--text)', color: 'var(--bg)' }
+                      : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }),
+                  }}
                 >
                   {lbl}
                 </button>
@@ -746,20 +766,22 @@ export default function WorldMapView({
             </div>
             <input
               type="search"
+              aria-label="Filter treaties in inspector"
               value={inspSearch}
               onChange={(e) => setInspSearch(e.target.value)}
               placeholder="Filter treaties (click to map)..."
-              className="w-full px-2.5 py-1.5 text-xs rounded-xs border focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             />
           </div>
 
-          <div className="max-h-[290px] overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex-1 min-h-[240px] lg:min-h-0 overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
             {inspConvs.map((c) => {
               const ch = selectedEntity.s[c.i];
               const isMapped = mapMode === 'convention' && mapConvIdx === c.i;
               return (
                 <button
+                  type="button"
                   key={c.i}
                   onClick={() => {
                     setMapMode('convention');
@@ -771,7 +793,7 @@ export default function WorldMapView({
                       ? {
                           backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
                           color: 'var(--primary)',
-                          fontWeight: 500,
+                          fontWeight: 600,
                           borderColor: 'var(--border)',
                         }
                       : { borderColor: 'var(--border)' }
