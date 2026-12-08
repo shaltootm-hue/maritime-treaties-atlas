@@ -132,10 +132,12 @@ export default function App() {
         .filter((x) => x !== undefined)
   );
 
-  // Universal Search state
+  // Universal Search & Transition state
   const [omniQuery, setOmniQuery] = useState('');
   const [omniOpen, setOmniOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isLaunchingAtlas, setIsLaunchingAtlas] = useState(false);
+  const [justEnteredAtlas, setJustEnteredAtlas] = useState(false);
   const omniRef = useRef(null);
 
   useEffect(() => {
@@ -195,21 +197,45 @@ export default function App() {
     return { states, treaties };
   }, [omniQuery]);
 
+  function launchAtlas(configureFn) {
+    if (configureFn) configureFn();
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (tab !== 'home' || prefersReduced) {
+      setTab('map');
+      return;
+    }
+    if (isLaunchingAtlas) return;
+    setIsLaunchingAtlas(true);
+    window.setTimeout(() => {
+      setTab('map');
+      setIsLaunchingAtlas(false);
+      setJustEnteredAtlas(true);
+      window.setTimeout(() => setJustEnteredAtlas(false), 320);
+    }, 180);
+  }
+
   function handleOmniSubmit(e) {
     if (e) e.preventDefault();
     if (omniResults.treaties[0]) {
-      setMapMode('convention');
-      setMapConvIdx(omniResults.treaties[0].i);
+      const targetIdx = omniResults.treaties[0].i;
       setOmniOpen(false);
       setOmniQuery('');
-      setTab('map');
+      launchAtlas(() => {
+        setMapMode('convention');
+        setMapConvIdx(targetIdx);
+      });
     } else if (omniResults.states[0]) {
-      setMapEntityIdx(omniResults.states[0].idx);
+      const targetEntityIdx = omniResults.states[0].idx;
       setOmniOpen(false);
       setOmniQuery('');
-      setTab('map');
+      launchAtlas(() => {
+        setMapEntityIdx(targetEntityIdx);
+      });
     } else if (!omniQuery.trim()) {
-      setTab('map');
+      launchAtlas();
     }
   }
 
@@ -219,6 +245,15 @@ export default function App() {
     }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 1800);
+  }
+
+  function handleCompareState(idx) {
+    setCompareIds((prev) => {
+      if (prev.includes(idx)) return [idx, ...prev.filter((id) => id !== idx)];
+      if (prev.length < 5) return [idx, ...prev];
+      return [idx, ...prev.slice(0, 4)];
+    });
+    setTab('compare');
   }
 
   function handleToggleCompare(idx) {
@@ -387,10 +422,14 @@ export default function App() {
             <section className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end py-2 sm:py-4">
               {/* Clipped Portolan Compass Rose & Rhumb Lines Backdrop */}
               <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                <PortolanCompassBackdrop />
+                <PortolanCompassBackdrop exiting={isLaunchingAtlas} />
               </div>
 
-              <div className="relative z-10 lg:col-span-7 space-y-5">
+              <div
+                className={`relative z-10 lg:col-span-7 space-y-5 ${
+                  isLaunchingAtlas ? 'atlas-landing-exit' : ''
+                }`}
+              >
                 <div
                   className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-semibold"
                   style={{ color: 'var(--primary)' }}
@@ -408,7 +447,7 @@ export default function App() {
 
                 <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
-                    onClick={() => setTab('map')}
+                    onClick={() => launchAtlas()}
                     className="inline-flex items-center gap-2.5 px-5 py-3 text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-90"
                     style={{
                       backgroundColor: 'var(--primary)',
@@ -434,7 +473,9 @@ export default function App() {
 
               {/* Universal Instant Search */}
               <div
-                className="relative z-20 lg:col-span-5 p-5 sm:p-6 border space-y-3"
+                className={`relative z-20 lg:col-span-5 p-5 sm:p-6 border space-y-3 ${
+                  isLaunchingAtlas ? 'atlas-landing-exit' : ''
+                }`}
                 style={{ backgroundColor: 'var(--lookup-bg)', borderColor: 'var(--border)' }}
                 ref={omniRef}
               >
@@ -503,11 +544,12 @@ export default function App() {
                               type="button"
                               key={c.i}
                               onClick={() => {
-                                setMapMode('convention');
-                                setMapConvIdx(c.i);
                                 setOmniOpen(false);
                                 setOmniQuery('');
-                                setTab('map');
+                                launchAtlas(() => {
+                                  setMapMode('convention');
+                                  setMapConvIdx(c.i);
+                                });
                               }}
                               className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 border-b cursor-pointer hover:opacity-80"
                               style={{ borderColor: 'var(--border)' }}
@@ -540,10 +582,11 @@ export default function App() {
                               type="button"
                               key={e.idx}
                               onClick={() => {
-                                setMapEntityIdx(e.idx);
                                 setOmniOpen(false);
                                 setOmniQuery('');
-                                setTab('map');
+                                launchAtlas(() => {
+                                  setMapEntityIdx(e.idx);
+                                });
                               }}
                               className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 border-b cursor-pointer hover:opacity-80"
                               style={{ borderColor: 'var(--border)' }}
@@ -571,7 +614,10 @@ export default function App() {
             </section>
 
             {/* Broadsheet 3-Column Headline Insights */}
-            <section aria-label="Featured Treaty Highlights">
+            <section
+              aria-label="Featured Treaty Highlights"
+              className={isLaunchingAtlas ? 'atlas-landing-exit' : ''}
+            >
               <div
                 className="grid grid-cols-1 md:grid-cols-3"
                 style={{
@@ -584,11 +630,12 @@ export default function App() {
                   return (
                     <button
                       key={ins.convIdx}
-                      onClick={() => {
-                        setMapMode('convention');
-                        setMapConvIdx(ins.convIdx);
-                        setTab('map');
-                      }}
+                      onClick={() =>
+                        launchAtlas(() => {
+                          setMapMode('convention');
+                          setMapConvIdx(ins.convIdx);
+                        })
+                      }
                       className="text-left p-5 sm:p-6 transition-colors cursor-pointer group hover:bg-[var(--surface)]"
                       style={{
                         borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
@@ -647,6 +694,7 @@ export default function App() {
             setMapHeatmapCat={setMapHeatmapCat}
             mapEntityIdx={mapEntityIdx}
             setMapEntityIdx={setMapEntityIdx}
+            animateEnter={justEnteredAtlas}
             onOpenFullState={(idx) => {
               setSelectedEntityIdx(idx);
               setTab('states');
@@ -657,8 +705,7 @@ export default function App() {
           <StatesView
             selectedEntityIdx={selectedEntityIdx}
             setSelectedEntityIdx={setSelectedEntityIdx}
-            compareIds={compareIds}
-            onToggleCompare={handleToggleCompare}
+            onCompareState={handleCompareState}
             onViewStateOnMap={(idx) => {
               setMapEntityIdx(idx);
               setTab('map');
@@ -678,6 +725,7 @@ export default function App() {
               setMapConvIdx(idx);
               setTab('map');
             }}
+            onOpenCompare={() => setTab('compare')}
             onJumpEntity={(idx) => {
               setSelectedEntityIdx(idx);
               setTab('states');

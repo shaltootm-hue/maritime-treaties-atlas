@@ -22,6 +22,7 @@ export default function WorldMapView({
   mapEntityIdx,
   setMapEntityIdx,
   onOpenFullState,
+  animateEnter = false,
 }) {
   const [showPins, setShowPins] = useState(true);
   const [activeRegion, setActiveRegion] = useState('world');
@@ -173,7 +174,9 @@ export default function WorldMapView({
       <div
         role="toolbar"
         aria-label="Atlas map controls"
-        className="border px-2.5 py-2 flex flex-wrap lg:flex-nowrap items-center gap-2"
+        className={`border px-2.5 py-2 flex flex-wrap lg:flex-nowrap items-center gap-2 ${
+          animateEnter ? 'atlas-toolbar-enter' : ''
+        }`}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         {/* Mode Segmented Toggle */}
@@ -346,7 +349,11 @@ export default function WorldMapView({
       </div>
 
       {/* Map + Inspector Grid — Sized to occupy >= 80% of desktop viewport height above the fold */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-146px)] lg:min-h-[640px]">
+      <div
+        className={`grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-146px)] lg:min-h-[640px] ${
+          animateEnter ? 'atlas-canvas-enter' : ''
+        }`}
+      >
         <div
           className="lg:col-span-8 border overflow-hidden flex flex-col lg:h-full"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}

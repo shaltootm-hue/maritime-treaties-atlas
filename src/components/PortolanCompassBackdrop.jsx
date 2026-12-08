@@ -88,7 +88,7 @@ const SECONDARY_NODES = [
   };
 });
 
-export default function PortolanCompassBackdrop() {
+export default function PortolanCompassBackdrop({ exiting = false }) {
   const ink = 'var(--compass-ink, #0F1E2E)';
   const northTip = polar(CX, CY, R_OUTER + 9, 0);
   const northBaseL = polar(CX, CY, R_OUTER - 5, -3.4);
@@ -103,7 +103,7 @@ export default function PortolanCompassBackdrop() {
         viewBox="0 0 760 440"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full block"
+        className={`w-full h-full block ${exiting ? 'atlas-compass-exit' : ''}`}
         preserveAspectRatio="xMaxYMin meet"
       >
         <defs>
