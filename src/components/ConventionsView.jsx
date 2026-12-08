@@ -69,7 +69,7 @@ export default function ConventionsView({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       {/* Master List */}
       <div
-        className={`lg:col-span-5 rounded-xl border overflow-hidden flex-col ${
+        className={`lg:col-span-5 rounded-xs border overflow-hidden flex-col ${
           mobileDetail ? 'hidden lg:flex' : 'flex'
         }`}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
@@ -80,14 +80,14 @@ export default function ConventionsView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${TOTAL_CONVS} UN & IMO treaties...`}
-            className="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border focus:outline-none"
+            className="w-full px-3 py-1.5 text-xs sm:text-sm rounded-xs border focus:outline-none"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
           />
           <div className="flex gap-2">
             <select
               value={agencyFilter}
               onChange={(e) => setAgencyFilter(e.target.value)}
-              className="px-2 py-1 text-xs rounded-lg border"
+              className="px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ALL">UN + IMO</option>
@@ -97,7 +97,7 @@ export default function ConventionsView({
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border"
+              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ALL">All Domains</option>
@@ -110,7 +110,7 @@ export default function ConventionsView({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-2 py-1 text-xs rounded-lg border"
+              className="px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="imo_order">Official Order</option>
@@ -187,7 +187,7 @@ export default function ConventionsView({
         </button>
 
         <div
-          className="rounded-xl border p-4 sm:p-5 space-y-4"
+          className="rounded-xs border p-4 sm:p-5 space-y-4"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -208,14 +208,14 @@ export default function ConventionsView({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => onViewConvOnMap(sel.i)}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer hover:opacity-90"
+                className="px-3 py-1.5 text-xs font-medium rounded-xs cursor-pointer hover:opacity-90"
                 style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
               >
                 View on Map
               </button>
               <button
                 onClick={exportConvCSV}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium rounded-xs border cursor-pointer"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 CSV
@@ -239,7 +239,7 @@ export default function ConventionsView({
             </div>
 
             <div className="grid grid-cols-3 gap-2 text-center pt-1">
-              <div className="rounded-lg border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+              <div className="rounded-xs border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Contracting Parties
                 </div>
@@ -250,7 +250,7 @@ export default function ConventionsView({
                   </span>
                 </div>
               </div>
-              <div className="rounded-lg border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+              <div className="rounded-xs border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Denounced
                 </div>
@@ -258,7 +258,7 @@ export default function ConventionsView({
                   {sel.denounced}
                 </div>
               </div>
-              <div className="rounded-lg border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+              <div className="rounded-xs border p-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
                 <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   Not Party
                 </div>
@@ -270,7 +270,7 @@ export default function ConventionsView({
 
         {/* Entities Grid */}
         <div
-          className="rounded-xl border overflow-hidden"
+          className="rounded-xs border overflow-hidden"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div
@@ -303,7 +303,7 @@ export default function ConventionsView({
               value={entitySearch}
               onChange={(e) => setEntitySearch(e.target.value)}
               placeholder="Filter states..."
-              className="w-full sm:w-44 px-2.5 py-1 text-xs rounded-lg border focus:outline-none"
+              className="w-full sm:w-44 px-2.5 py-1 text-xs rounded-xs border focus:outline-none"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             />
           </div>
@@ -313,7 +313,7 @@ export default function ConventionsView({
               <button
                 key={e.idx}
                 onClick={() => onJumpEntity(e.idx)}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-left transition-colors cursor-pointer hover:opacity-85"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xs border text-left transition-colors cursor-pointer hover:opacity-85"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 <div className="min-w-0">

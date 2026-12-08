@@ -44,7 +44,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
   return (
     <div className="space-y-4">
       <div
-        className="rounded-xl border p-4 space-y-3"
+        className="rounded-xs border p-4 space-y-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -101,7 +101,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
               onChange={(e) => {
                 if (e.target.value !== '') setCompareIds([...compareIds, Number(e.target.value)]);
               }}
-              className="px-2.5 py-1 text-xs rounded-lg border"
+              className="px-2.5 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="">+ Add state...</option>
@@ -118,7 +118,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
       </div>
 
       <div
-        className="rounded-xl border overflow-hidden"
+        className="rounded-xs border overflow-hidden"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div
@@ -151,7 +151,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
             <select
               value={agencyFilter}
               onChange={(e) => setAgencyFilter(e.target.value)}
-              className="px-2 py-1 text-xs rounded-lg border"
+              className="px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ALL">UN + IMO</option>
@@ -161,7 +161,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value)}
-              className="px-2 py-1 text-xs rounded-lg border"
+              className="px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ALL">All Domains</option>
@@ -173,7 +173,7 @@ export default function CompareView({ compareIds, setCompareIds }) {
             </select>
             <button
               onClick={exportCSV}
-              className="px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer"
+              className="px-2.5 py-1 text-xs font-medium rounded-xs border cursor-pointer"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
             >
               CSV

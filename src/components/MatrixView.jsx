@@ -32,7 +32,7 @@ export default function MatrixView({ onJumpEntity, onViewConvOnMap }) {
 
   return (
     <div
-      className="rounded-xl border overflow-hidden"
+      className="rounded-xs border overflow-hidden"
       style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
     >
       <div
@@ -45,13 +45,13 @@ export default function MatrixView({ onJumpEntity, onViewConvOnMap }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter states..."
-            className="w-44 px-2.5 py-1.5 text-xs rounded-lg border focus:outline-none"
+            className="w-44 px-2.5 py-1.5 text-xs rounded-xs border focus:outline-none"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
           />
           <select
             value={catFilter}
             onChange={(e) => setCatFilter(e.target.value)}
-            className="px-2.5 py-1.5 text-xs rounded-lg border"
+            className="px-2.5 py-1.5 text-xs rounded-xs border"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
           >
             <option value="ALL">All {TOTAL_CONVS} Instruments</option>
@@ -84,7 +84,7 @@ export default function MatrixView({ onJumpEntity, onViewConvOnMap }) {
           </span>
           <button
             onClick={exportCSV}
-            className="px-2.5 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-medium rounded-xs border cursor-pointer"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
           >
             Export View CSV

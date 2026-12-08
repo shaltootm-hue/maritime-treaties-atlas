@@ -147,12 +147,12 @@ export default function WorldMapView({
     <div className="space-y-3.5">
       {/* Controls Bar */}
       <div
-        className="rounded-xl border p-3 sm:p-4 space-y-3"
+        className="rounded-xs border p-3 sm:p-4 space-y-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div className="flex flex-col md:flex-row gap-2.5 md:items-center justify-between">
           <div
-            className="inline-flex p-1 rounded-lg border self-start shrink-0"
+            className="inline-flex p-1 rounded-xs border self-start shrink-0"
             style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
           >
             <button
@@ -184,7 +184,7 @@ export default function WorldMapView({
               <select
                 value={mapConvIdx}
                 onChange={(e) => setMapConvIdx(Number(e.target.value))}
-                className="flex-1 min-w-0 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border focus:outline-none"
+                className="flex-1 min-w-0 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xs border focus:outline-none"
                 style={{
                   backgroundColor: 'var(--bg)',
                   borderColor: 'var(--border)',
@@ -207,7 +207,7 @@ export default function WorldMapView({
                 onChange={(e) => {
                   if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
                 }}
-                className="sm:w-48 px-2.5 py-1.5 text-xs rounded-lg border"
+                className="sm:w-48 px-2.5 py-1.5 text-xs rounded-xs border"
                 style={{
                   backgroundColor: 'var(--bg)',
                   borderColor: 'var(--border)',
@@ -248,7 +248,7 @@ export default function WorldMapView({
                 onChange={(e) => {
                   if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
                 }}
-                className="sm:w-44 px-2.5 py-1.5 text-xs rounded-lg border shrink-0"
+                className="sm:w-44 px-2.5 py-1.5 text-xs rounded-xs border shrink-0"
                 style={{
                   backgroundColor: 'var(--bg)',
                   borderColor: 'var(--border)',
@@ -295,7 +295,7 @@ export default function WorldMapView({
       {/* Map + Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div
-          className="lg:col-span-8 rounded-xl border overflow-hidden flex flex-col"
+          className="lg:col-span-8 rounded-xs border overflow-hidden flex flex-col"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           {/* Map Toolbar */}
@@ -393,19 +393,33 @@ export default function WorldMapView({
             style={{ aspectRatio: '960 / 500', backgroundColor: 'var(--bg)' }}
           >
             <svg ref={svgRef} viewBox="0 0 960 500" className="w-full h-full block">
+              <defs>
+                <pattern id="admiralty-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M 40 0 L 0 0 0 40"
+                    fill="none"
+                    stroke="var(--ocean-stroke)"
+                    strokeWidth="0.6"
+                    strokeOpacity="0.6"
+                    strokeDasharray="2,3"
+                  />
+                </pattern>
+              </defs>
+              <rect width="960" height="500" fill="url(#admiralty-grid)" />
               <g transform={`translate(${transform.tx},${transform.ty}) scale(${transform.k})`}>
                 <path
                   d={mapData.sphere}
                   fill="var(--ocean-fill)"
+                  fillOpacity="0.72"
                   stroke="var(--ocean-stroke)"
                   strokeWidth={1 / transform.k}
                 />
                 <path
                   d={mapData.graticule}
                   fill="none"
-                  stroke="var(--border)"
-                  strokeOpacity="0.45"
-                  strokeWidth={0.5 / transform.k}
+                  stroke="var(--ocean-stroke)"
+                  strokeOpacity="0.7"
+                  strokeWidth={0.55 / transform.k}
                   strokeDasharray="2,2"
                 />
                 <g>
@@ -479,7 +493,7 @@ export default function WorldMapView({
               const domSt = getEntityDomainStats(ent, mapHeatmapCat);
               return (
                 <div
-                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2 rounded-lg border shadow-lg text-xs"
+                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2 rounded-xs border shadow-lg text-xs"
                   style={{
                     left: tooltip.x,
                     top: tooltip.y,
@@ -533,7 +547,7 @@ export default function WorldMapView({
 
             {/* Legend */}
             <div
-              className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1.5 rounded-lg border text-xs flex flex-wrap items-center gap-x-3 gap-y-1 backdrop-blur"
+              className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1.5 rounded-xs border text-xs flex flex-wrap items-center gap-x-3 gap-y-1 backdrop-blur"
               style={{
                 backgroundColor: 'color-mix(in srgb, var(--surface) 90%, transparent)',
                 borderColor: 'var(--border)',
@@ -635,7 +649,7 @@ export default function WorldMapView({
 
         {/* Right Country Inspector */}
         <aside
-          className="lg:col-span-4 rounded-xl border overflow-hidden flex flex-col"
+          className="lg:col-span-4 rounded-xs border overflow-hidden flex flex-col"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div className="p-4 border-b space-y-3" style={{ borderColor: 'var(--border)' }}>
@@ -671,7 +685,7 @@ export default function WorldMapView({
 
             {mapMode === 'convention' && (
               <div
-                className="p-2.5 rounded-lg border flex items-center justify-between gap-2"
+                className="p-2.5 rounded-xs border flex items-center justify-between gap-2"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 <div className="min-w-0">
@@ -735,7 +749,7 @@ export default function WorldMapView({
               value={inspSearch}
               onChange={(e) => setInspSearch(e.target.value)}
               placeholder="Filter treaties (click to map)..."
-              className="w-full px-2.5 py-1.5 text-xs rounded-lg border focus:outline-none"
+              className="w-full px-2.5 py-1.5 text-xs rounded-xs border focus:outline-none"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             />
           </div>

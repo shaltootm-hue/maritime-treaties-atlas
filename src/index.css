@@ -1,53 +1,61 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f8fa;
-  --surface: #ffffff;
-  --surface-muted: #eef2f6;
-  --surface-hover: #e6ecf2;
-  --border: #d8e1e8;
-  --text: #0f172a;
-  --text-muted: #52637a;
-  --primary: #0369a1;
-  --primary-fg: #ffffff;
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --un-accent: #0f766e;
-  --ocean-fill: #e0f2fe;
-  --ocean-stroke: #bae6fd;
+  /* Admiralty Chart & Buoy Vermilion (Day / Vellum) */
+  --bg: #F4F1EA;
+  --surface: #FAF8F3;
+  --surface-muted: #EAE5D9;
+  --surface-hover: #E2DCCD;
+  --border: #C8C1B2;
+  --border-strong: #091B2A;
+  --text: #091B2A;
+  --text-muted: #4A5968;
+  --primary: #C83E2B;
+  --primary-fg: #FFFFFF;
+  --masthead-bg: #091B2A;
+  --masthead-fg: #F4F1EA;
+  --success: #0E6B64;
+  --warning: #B4690E;
+  --danger: #C83E2B;
+  --un-accent: #0E6B64;
+  --ocean-fill: #E5ECF0;
+  --ocean-stroke: #B8C9D4;
 
-  --cat-un: #0f766e;
-  --cat-gov: #0369a1;
-  --cat-safety: #2563eb;
-  --cat-env: #059669;
-  --cat-liab: #d97706;
-  --cat-sec: #475569;
+  --cat-un: #0E6B64;
+  --cat-gov: #091B2A;
+  --cat-safety: #1D4E89;
+  --cat-env: #0E6B64;
+  --cat-liab: #B4690E;
+  --cat-sec: #526071;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1220;
-  --surface: #111b2e;
-  --surface-muted: #18253d;
-  --surface-hover: #1f2f4d;
-  --border: #253654;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --primary: #38bdf8;
-  --primary-fg: #082f49;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --un-accent: #2dd4bf;
-  --ocean-fill: #0f1e36;
-  --ocean-stroke: #1e3a5f;
+  /* Admiralty Night Bridge */
+  --bg: #07131E;
+  --surface: #0C1E2E;
+  --surface-muted: #132A3E;
+  --surface-hover: #1A3750;
+  --border: #203B52;
+  --border-strong: #E6E1D6;
+  --text: #F4F1EA;
+  --text-muted: #93A8B8;
+  --primary: #E0523D;
+  --primary-fg: #FFFFFF;
+  --masthead-bg: #040B12;
+  --masthead-fg: #F4F1EA;
+  --success: #22A89C;
+  --warning: #E0912B;
+  --danger: #E0523D;
+  --un-accent: #22A89C;
+  --ocean-fill: #0A1B2A;
+  --ocean-stroke: #1B364D;
 
-  --cat-un: #2dd4bf;
-  --cat-gov: #38bdf8;
-  --cat-safety: #60a5fa;
-  --cat-env: #34d399;
-  --cat-liab: #fbbf24;
-  --cat-sec: #94a3b8;
+  --cat-un: #22A89C;
+  --cat-gov: #7FB3D5;
+  --cat-safety: #5CA4D6;
+  --cat-env: #22A89C;
+  --cat-liab: #E0912B;
+  --cat-sec: #93A8B8;
 }
 
 * {
@@ -60,6 +68,11 @@ body {
   color: var(--text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.serif-display {
+  font-family: 'Newsreader', Georgia, 'Palatino Linotype', serif;
+  letter-spacing: -0.02em;
 }
 
 .font-mono {
@@ -98,7 +111,7 @@ body {
   cursor: pointer;
 }
 .country-path:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.1);
 }
 .country-path.unmatched {
   cursor: default;

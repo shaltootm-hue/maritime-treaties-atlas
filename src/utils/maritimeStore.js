@@ -56,6 +56,13 @@ export const META = {
   asOfUN: rawData.asOfUN,
 };
 
+export function toSlug(str) {
+  return String(str)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export const CONVENTIONS = rawData.conventions.map((c) => {
   let ratified = 0;
   let denounced = 0;
@@ -66,12 +73,25 @@ export const CONVENTIONS = rawData.conventions.map((c) => {
   }
   return {
     ...c,
+    slug: toSlug(c.n),
     ratified,
     denounced,
     notParty: rawData.entities.length - ratified - denounced,
     pct: (ratified / rawData.entities.length) * 100,
   };
 });
+
+export function findConventionBySlug(slug) {
+  if (!slug) return undefined;
+  const s = slug.toLowerCase();
+  return CONVENTIONS.find((c) => c.slug === s || c.slug.startsWith(s));
+}
+
+export function findEntityByQuery(name) {
+  if (!name) return undefined;
+  const s = name.toLowerCase();
+  return ENTITIES.find((e) => e.name.toLowerCase() === s || toSlug(e.name) === s);
+}
 
 export const TOTAL_CONVS = CONVENTIONS.length;
 

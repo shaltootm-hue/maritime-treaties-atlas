@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Globe,
   Flag,
@@ -9,6 +9,9 @@ import {
   Download,
   Sun,
   Moon,
+  Link2,
+  Check,
+  Search,
 } from 'lucide-react';
 import {
   CONVENTIONS,
@@ -18,7 +21,11 @@ import {
   TOTAL_DENUNCIATIONS,
   TOTAL_RATIFICATIONS,
   downloadCSV,
+  findConventionBySlug,
+  findEntityByQuery,
+  toSlug,
 } from './utils/maritimeStore';
+import { AgencyBadge } from './components/Badges';
 import WorldMapView from './components/WorldMapView';
 import StatesView from './components/StatesView';
 import ConventionsView from './components/ConventionsView';
@@ -27,22 +34,66 @@ import MatrixView from './components/MatrixView';
 import AnalyticsView from './components/AnalyticsView';
 
 const TABS = [
-  { id: 'map', label: 'World Map', icon: Globe },
+  { id: 'map', label: 'Atlas', icon: Globe },
   { id: 'states', label: 'States', icon: Flag },
   { id: 'conventions', label: 'Conventions', icon: BookOpen },
-  { id: 'compare', label: 'Compare States', icon: GitCompareArrows },
-  { id: 'matrix', label: 'Interactive Matrix', icon: Grid3X3 },
-  { id: 'analytics', label: 'Analytics & Query', icon: BarChart3 },
+  { id: 'compare', label: 'Compare', icon: GitCompareArrows },
+  { id: 'matrix', label: 'Matrix', icon: Grid3X3 },
+  { id: 'analytics', label: 'Query & Stats', icon: BarChart3 },
 ];
 
+const BROADSHEET_INSIGHTS = [
+  {
+    convIdx: 0,
+    tag: 'UN · CH. XXI-6',
+    note: 'The legal constitution of the oceans — ratified by 172 states & the European Union.',
+  },
+  {
+    convIdx: 3,
+    tag: 'UN · CH. XXI-10',
+    note: 'Entered into force 17 Jan 2026 to govern marine biodiversity beyond national jurisdiction.',
+  },
+  {
+    convIdx: 37,
+    tag: 'IMO · LIABILITY',
+    note: '80 states formally denounced CLC 1969 as they migrated to the upgraded 1992 Protocol.',
+  },
+];
+
+function readInitialURLState() {
+  if (typeof window === 'undefined') return {};
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('view');
+  const treaty = findConventionBySlug(params.get('treaty'));
+  const ent = findEntityByQuery(params.get('state'));
+  const mode = params.get('mode');
+  const compareRaw = params.get('compare');
+  let compareIds;
+  if (compareRaw) {
+    const parsed = compareRaw
+      .split(',')
+      .map((s) => findEntityByQuery(s.trim())?.idx)
+      .filter((x) => x !== undefined);
+    if (parsed.length > 0) compareIds = parsed.slice(0, 5);
+  }
+  return {
+    tab: TABS.some((t) => t.id === view) ? view : 'map',
+    treatyIdx: treaty?.i,
+    entityIdx: ent?.idx,
+    mapMode: mode === 'heatmap' ? 'heatmap' : 'convention',
+    compareIds,
+  };
+}
+
 export default function App() {
+  const initial = useMemo(() => readInitialURLState(), []);
+
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('mta-theme');
       if (saved === 'dark' || saved === 'light') return saved;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
-    return 'light';
+    return 'light'; // Admiralty Vellum is the signature default
   });
 
   useEffect(() => {
@@ -50,25 +101,83 @@ export default function App() {
     localStorage.setItem('mta-theme', theme);
   }, [theme]);
 
-  const [tab, setTab] = useState('map');
-
-  // Shared cross-tab navigation state
-  const [mapMode, setMapMode] = useState('convention');
-  const [mapConvIdx, setMapConvIdx] = useState(0); // UNCLOS 1982
+  const [tab, setTab] = useState(initial.tab || 'map');
+  const [mapMode, setMapMode] = useState(initial.mapMode || 'convention');
+  const [mapConvIdx, setMapConvIdx] = useState(initial.treatyIdx ?? 0);
   const [mapHeatmapCat, setMapHeatmapCat] = useState('ALL');
   const [mapEntityIdx, setMapEntityIdx] = useState(
-    () => ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
+    initial.entityIdx ?? ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
   );
 
   const [selectedEntityIdx, setSelectedEntityIdx] = useState(
-    () => ENTITIES.find((e) => e.name === 'France')?.idx ?? 0
+    initial.entityIdx ?? ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
   );
-  const [selectedConvIdx, setSelectedConvIdx] = useState(0);
-  const [compareIds, setCompareIds] = useState(() =>
-    ['Panama', 'Liberia', 'Marshall Islands', 'Singapore']
-      .map((n) => ENTITIES.find((e) => e.name === n)?.idx)
-      .filter((x) => x !== undefined)
+  const [selectedConvIdx, setSelectedConvIdx] = useState(initial.treatyIdx ?? 0);
+  const [compareIds, setCompareIds] = useState(
+    initial.compareIds ??
+      ['Panama', 'Liberia', 'Marshall Islands', 'Singapore']
+        .map((n) => ENTITIES.find((e) => e.name === n)?.idx)
+        .filter((x) => x !== undefined)
   );
+
+  // Universal Search state
+  const [omniQuery, setOmniQuery] = useState('');
+  const [omniOpen, setOmniOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const omniRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (omniRef.current && !omniRef.current.contains(e.target)) setOmniOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  // Sync deep-link URL whenever key navigation state changes
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    params.set('view', tab);
+    if (tab === 'map') {
+      params.set('mode', mapMode);
+      if (mapMode === 'convention' && CONVENTIONS[mapConvIdx]) {
+        params.set('treaty', CONVENTIONS[mapConvIdx].slug);
+      }
+      if (ENTITIES[mapEntityIdx]) {
+        params.set('state', toSlug(ENTITIES[mapEntityIdx].name));
+      }
+    } else if (tab === 'states' && ENTITIES[selectedEntityIdx]) {
+      params.set('state', toSlug(ENTITIES[selectedEntityIdx].name));
+    } else if (tab === 'conventions' && CONVENTIONS[selectedConvIdx]) {
+      params.set('treaty', CONVENTIONS[selectedConvIdx].slug);
+    } else if (tab === 'compare' && compareIds.length > 0) {
+      params.set(
+        'compare',
+        compareIds.map((id) => toSlug(ENTITIES[id]?.name || '')).filter(Boolean).join(',')
+      );
+    }
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState(null, '', newUrl);
+  }, [tab, mapMode, mapConvIdx, mapEntityIdx, selectedEntityIdx, selectedConvIdx, compareIds]);
+
+  const omniResults = useMemo(() => {
+    const q = omniQuery.trim().toLowerCase();
+    if (!q) return { states: [], treaties: [] };
+    const states = ENTITIES.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 5);
+    const treaties = CONVENTIONS.filter(
+      (c) => c.n.toLowerCase().includes(q) || c.c.toLowerCase().includes(q) || c.o.toLowerCase() === q
+    ).slice(0, 5);
+    return { states, treaties };
+  }, [omniQuery]);
+
+  function handleCopyDeepLink() {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).catch(() => {});
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1800);
+  }
 
   function handleToggleCompare(idx) {
     if (compareIds.includes(idx)) {
@@ -106,225 +215,433 @@ export default function App() {
     downloadCSV('International_Maritime_Treaties_Full.csv', csvRows);
   }
 
-  const kpis = [
-    { label: 'States & Entities', value: ENTITIES.length, sub: '197 States · 3 Assoc. · EU' },
-    { label: 'Maritime Instruments', value: TOTAL_CONVS, sub: '4 UN (UNCLOS/BBNJ) · 60 IMO' },
-    {
-      label: 'Active Ratifications',
-      value: TOTAL_RATIFICATIONS.toLocaleString(),
-      sub: `Avg ${(TOTAL_RATIFICATIONS / ENTITIES.length).toFixed(1)} treaties / entity`,
-    },
-    {
-      label: 'Denunciations',
-      value: TOTAL_DENUNCIATIONS.toLocaleString(),
-      sub: 'Across 8 superseded IMO treaties',
-    },
-  ];
-
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
-        {/* Header */}
-        <header
-          className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3.5 border-b"
-          style={{ borderColor: 'var(--border)' }}
-        >
-          <div className="min-w-0">
-            <div
-              className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <Globe className="w-4 h-4 shrink-0" style={{ color: 'var(--primary)' }} />
-              <span>IMO &amp; UN DOALOS</span>
-              <span>·</span>
-              <span>IMO: {META.asOfIMO}</span>
-              <span>·</span>
-              <span>UN: {META.asOfUN}</span>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
+      {/* Top Admiralty Masthead Bar */}
+      <header
+        className="sticky top-0 z-40"
+        style={{
+          backgroundColor: 'var(--masthead-bg)',
+          color: 'var(--masthead-fg)',
+          borderBottom: '3px solid var(--primary)',
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6">
+          {/* Edition Dateline */}
+          <div
+            className="py-1.5 flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-wider border-b"
+            style={{ borderColor: 'rgba(244, 241, 234, 0.14)' }}
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <span className="font-semibold" style={{ color: 'var(--primary)' }}>
+                ●
+              </span>
+              <span>IMO ({META.asOfIMO}) &amp; UN DOALOS ({META.asOfUN})</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">
-              Maritime Treaties Atlas
-            </h1>
-            <p className="text-xs sm:text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Interactive ratification explorer uniting UNCLOS &amp; UN Ocean Agreements with all 60 IMO Conventions.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border cursor-pointer hover:opacity-80"
-              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-              title="Toggle color theme"
-            >
-              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
-            </button>
-            <button
-              onClick={handleExportAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer hover:opacity-80"
-              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export Full CSV
-            </button>
-          </div>
-        </header>
-
-        {/* KPI Strip */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {kpis.map((k) => (
-            <div
-              key={k.label}
-              className="rounded-xl border p-3.5"
-              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-            >
-              <div className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                {k.label}
-              </div>
-              <div className="text-xl sm:text-2xl font-semibold tabular-nums mt-0.5">{k.value}</div>
-              <div className="text-xs mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>
-                {k.sub}
-              </div>
+            <div className="hidden sm:flex items-center gap-3 opacity-75 shrink-0">
+              <span>51°29&apos;N 0°07&apos;W · LONDON</span>
+              <span>/</span>
+              <span>40°45&apos;N 73°58&apos;W · NEW YORK</span>
             </div>
-          ))}
-        </section>
-
-        {/* Navigation Tabs */}
-        <nav
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar border-b pb-px"
-          style={{ borderColor: 'var(--border)' }}
-          role="tablist"
-        >
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(t.id)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer"
-                style={
-                  active
-                    ? { borderColor: 'var(--primary)', color: 'var(--primary)' }
-                    : { borderColor: 'transparent', color: 'var(--text-muted)' }
-                }
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                {t.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Active View */}
-        <main className="min-w-0">
-          {tab === 'map' && (
-            <WorldMapView
-              mapMode={mapMode}
-              setMapMode={setMapMode}
-              mapConvIdx={mapConvIdx}
-              setMapConvIdx={setMapConvIdx}
-              mapHeatmapCat={mapHeatmapCat}
-              setMapHeatmapCat={setMapHeatmapCat}
-              mapEntityIdx={mapEntityIdx}
-              setMapEntityIdx={setMapEntityIdx}
-              onOpenFullState={(idx) => {
-                setSelectedEntityIdx(idx);
-                setTab('states');
-              }}
-            />
-          )}
-          {tab === 'states' && (
-            <StatesView
-              selectedEntityIdx={selectedEntityIdx}
-              setSelectedEntityIdx={setSelectedEntityIdx}
-              compareIds={compareIds}
-              onToggleCompare={handleToggleCompare}
-              onViewStateOnMap={(idx) => {
-                setMapEntityIdx(idx);
-                setTab('map');
-              }}
-              onJumpConvention={(idx) => {
-                setSelectedConvIdx(idx);
-                setTab('conventions');
-              }}
-            />
-          )}
-          {tab === 'conventions' && (
-            <ConventionsView
-              selectedConvIdx={selectedConvIdx}
-              setSelectedConvIdx={setSelectedConvIdx}
-              onViewConvOnMap={(idx) => {
-                setMapMode('convention');
-                setMapConvIdx(idx);
-                setTab('map');
-              }}
-              onJumpEntity={(idx) => {
-                setSelectedEntityIdx(idx);
-                setTab('states');
-              }}
-            />
-          )}
-          {tab === 'compare' && (
-            <CompareView compareIds={compareIds} setCompareIds={setCompareIds} />
-          )}
-          {tab === 'matrix' && (
-            <MatrixView
-              onJumpEntity={(idx) => {
-                setSelectedEntityIdx(idx);
-                setTab('states');
-              }}
-              onViewConvOnMap={(idx) => {
-                setMapMode('convention');
-                setMapConvIdx(idx);
-                setTab('map');
-              }}
-            />
-          )}
-          {tab === 'analytics' && (
-            <AnalyticsView
-              onJumpEntity={(idx) => {
-                setSelectedEntityIdx(idx);
-                setTab('states');
-              }}
-              onViewConvOnMap={(idx) => {
-                setMapMode('convention');
-                setMapConvIdx(idx);
-                setTab('map');
-              }}
-            />
-          )}
-        </main>
-
-        {/* Footer */}
-        <footer
-          className="pt-4 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs"
-          style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
-        >
-          <div>
-            Sources: IMO <span className="font-mono">x-Status.xlsx</span> ({META.asOfIMO}) &amp; UN Treaty Collection Ch. XXI — UNCLOS, Part XI, Fish Stocks, BBNJ ({META.asOfUN})
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ backgroundColor: 'var(--success)' }} />
-              Ratified (<code className="font-mono">x</code>)
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ backgroundColor: 'var(--warning)' }} />
-              Denounced (<code className="font-mono">d</code>)
-            </span>
-            <span className="inline-flex items-center gap-1">
+
+          {/* Brand + Nav + Actions */}
+          <div className="py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <button
+              onClick={() => setTab('map')}
+              className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+            >
               <span
-                className="w-2.5 h-2.5 rounded-sm border inline-block"
-                style={{ borderColor: 'var(--border)' }}
-              />
+                className="w-7 h-7 inline-flex items-center justify-center font-mono text-xs font-bold border"
+                style={{ borderColor: 'var(--primary)', color: 'var(--masthead-fg)' }}
+              >
+                MT
+              </span>
+              <div>
+                <div className="serif-display text-lg sm:text-xl font-bold leading-none tracking-tight">
+                  Maritime Treaties Atlas
+                </div>
+              </div>
+            </button>
+
+            <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar order-3 lg:order-2 w-full lg:w-auto pt-1 lg:pt-0">
+              {TABS.map((t) => {
+                const Icon = t.icon;
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--primary)',
+                            color: '#FFFFFF',
+                          }
+                        : {
+                            color: 'rgba(244, 241, 234, 0.78)',
+                          }
+                    }
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-1.5 order-2 lg:order-3 shrink-0">
+              <button
+                onClick={handleCopyDeepLink}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-90"
+                style={{
+                  borderColor: copiedLink ? 'var(--success)' : 'rgba(244, 241, 234, 0.28)',
+                  color: 'var(--masthead-fg)',
+                }}
+                title="Copy shareable link to this exact view"
+              >
+                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                <span className="hidden sm:inline">{copiedLink ? 'Copied' : 'Share'}</span>
+              </button>
+              <button
+                onClick={handleExportAll}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-90"
+                style={{ borderColor: 'rgba(244, 241, 234, 0.28)', color: 'var(--masthead-fg)' }}
+                title="Download full CSV dataset"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">CSV</span>
+              </button>
+              <button
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className="inline-flex items-center justify-center p-1.5 border cursor-pointer hover:opacity-90"
+                style={{ borderColor: 'rgba(244, 241, 234, 0.28)', color: 'var(--masthead-fg)' }}
+                title={theme === 'dark' ? 'Switch to Vellum Day theme' : 'Switch to Night Bridge theme'}
+              >
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Concept B Editorial Briefing Hero (shown on Atlas landing view) */}
+      {tab === 'map' && (
+        <section className="border-b" style={{ borderColor: 'var(--border)' }}>
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+              <div className="lg:col-span-8 space-y-2.5">
+                <div
+                  className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest font-semibold"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  <span>Public Record of International Maritime Law</span>
+                </div>
+                <h1 className="serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08]">
+                  Every nation&rsquo;s signature on the law of the sea — mapped, searchable, and verifiable.
+                </h1>
+                <p className="text-sm max-w-2xl leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                  Uniting all <strong>60 IMO Conventions</strong> with <strong>UNCLOS 1982</strong> and the{' '}
+                  <strong>2026 BBNJ High Seas Treaty</strong> across <strong>{ENTITIES.length} states and entities</strong>{' '}
+                  ({TOTAL_RATIFICATIONS.toLocaleString()} active ratifications · {TOTAL_DENUNCIATIONS} denunciations).
+                </p>
+              </div>
+
+              {/* Universal Instant Search */}
+              <div className="lg:col-span-4 space-y-2" ref={omniRef}>
+                <label
+                  className="block text-[11px] font-mono uppercase tracking-wider font-semibold"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  Universal Lookup ({ENTITIES.length} States · {TOTAL_CONVS} Treaties)
+                </label>
+                <div className="relative">
+                  <div className="flex">
+                    <div className="relative flex-1 min-w-0">
+                      <Search
+                        className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                        style={{ color: 'var(--text-muted)' }}
+                      />
+                      <input
+                        type="search"
+                        value={omniQuery}
+                        onFocus={() => setOmniOpen(true)}
+                        onChange={(e) => {
+                          setOmniQuery(e.target.value);
+                          setOmniOpen(true);
+                        }}
+                        placeholder="Norway, Panama, UNCLOS, SOLAS, BBNJ..."
+                        className="w-full pl-8 pr-3 py-2 text-xs sm:text-sm focus:outline-none border"
+                        style={{
+                          backgroundColor: 'var(--surface)',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text)',
+                        }}
+                      />
+                    </div>
+                    <button
+                      onClick={() => {
+                        if (omniResults.treaties[0]) {
+                          setMapMode('convention');
+                          setMapConvIdx(omniResults.treaties[0].i);
+                          setOmniOpen(false);
+                        } else if (omniResults.states[0]) {
+                          setMapEntityIdx(omniResults.states[0].idx);
+                          setOmniOpen(false);
+                        }
+                      }}
+                      className="px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer shrink-0"
+                      style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
+                    >
+                      Go
+                    </button>
+                  </div>
+
+                  {/* Instant Dropdown */}
+                  {omniOpen && omniQuery.trim().length > 0 && (
+                    <div
+                      className="absolute left-0 right-0 top-full mt-1 z-50 border shadow-xl max-h-72 overflow-y-auto"
+                      style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-strong)' }}
+                    >
+                      {omniResults.treaties.length > 0 && (
+                        <div>
+                          <div
+                            className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider border-b"
+                            style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)', borderColor: 'var(--border)' }}
+                          >
+                            Treaties (Map globally)
+                          </div>
+                          {omniResults.treaties.map((c) => (
+                            <button
+                              key={c.i}
+                              onClick={() => {
+                                setMapMode('convention');
+                                setMapConvIdx(c.i);
+                                setOmniOpen(false);
+                                setOmniQuery('');
+                              }}
+                              className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 border-b cursor-pointer hover:opacity-80"
+                              style={{ borderColor: 'var(--border)' }}
+                            >
+                              <span className="flex items-center gap-1.5 min-w-0">
+                                <AgencyBadge org={c.o} />
+                                <span className="truncate font-medium">{c.n}</span>
+                              </span>
+                              <span className="font-mono tabular-nums shrink-0" style={{ color: 'var(--success)' }}>
+                                {c.ratified}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {omniResults.states.length > 0 && (
+                        <div>
+                          <div
+                            className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider border-b"
+                            style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)', borderColor: 'var(--border)' }}
+                          >
+                            States &amp; Entities (Inspect on map)
+                          </div>
+                          {omniResults.states.map((e) => (
+                            <button
+                              key={e.idx}
+                              onClick={() => {
+                                setMapEntityIdx(e.idx);
+                                setOmniOpen(false);
+                                setOmniQuery('');
+                              }}
+                              className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 border-b cursor-pointer hover:opacity-80"
+                              style={{ borderColor: 'var(--border)' }}
+                            >
+                              <span className="font-medium truncate">{e.name}</span>
+                              <span className="font-mono tabular-nums shrink-0" style={{ color: 'var(--text-muted)' }}>
+                                {e.ratified}/{TOTAL_CONVS}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {omniResults.states.length === 0 && omniResults.treaties.length === 0 && (
+                        <div className="p-3 text-xs text-center" style={{ color: 'var(--text-muted)' }}>
+                          No matching states or treaties.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Broadsheet 3-Column Headline Insights */}
+            <div
+              className="grid grid-cols-1 md:grid-cols-3"
+              style={{
+                borderTop: '2px solid var(--border-strong)',
+                borderBottom: '1px solid var(--border)',
+              }}
+            >
+              {BROADSHEET_INSIGHTS.map((ins, i) => {
+                const c = CONVENTIONS[ins.convIdx];
+                const isActive = mapMode === 'convention' && mapConvIdx === ins.convIdx;
+                return (
+                  <button
+                    key={ins.convIdx}
+                    onClick={() => {
+                      setMapMode('convention');
+                      setMapConvIdx(ins.convIdx);
+                    }}
+                    className="text-left p-4 sm:p-5 transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: isActive ? 'var(--surface)' : 'transparent',
+                      borderTop: isActive ? '3px solid var(--primary)' : '3px solid transparent',
+                      borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
+                    }}
+                  >
+                    <div
+                      className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider"
+                      style={{ color: isActive ? 'var(--primary)' : 'var(--text-muted)' }}
+                    >
+                      <span className="font-semibold">{ins.tag}</span>
+                      <span className="tabular-nums">{c.pct.toFixed(1)}%</span>
+                    </div>
+                    <div className="serif-display text-3xl font-bold mt-1 tabular-nums">
+                      {c.denounced > 0 ? (
+                        <>
+                          {c.denounced}{' '}
+                          <span className="text-sm font-sans font-medium" style={{ color: 'var(--warning)' }}>
+                            denounced
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          {c.ratified}{' '}
+                          <span className="text-sm font-sans font-medium" style={{ color: 'var(--success)' }}>
+                            parties
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <div className="text-xs font-semibold mt-1">{c.n}</div>
+                    <p className="text-xs mt-1 leading-snug" style={{ color: 'var(--text-muted)' }}>
+                      {ins.note}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Main Content Workspace */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 min-w-0">
+        {tab === 'map' && (
+          <WorldMapView
+            mapMode={mapMode}
+            setMapMode={setMapMode}
+            mapConvIdx={mapConvIdx}
+            setMapConvIdx={setMapConvIdx}
+            mapHeatmapCat={mapHeatmapCat}
+            setMapHeatmapCat={setMapHeatmapCat}
+            mapEntityIdx={mapEntityIdx}
+            setMapEntityIdx={setMapEntityIdx}
+            onOpenFullState={(idx) => {
+              setSelectedEntityIdx(idx);
+              setTab('states');
+            }}
+          />
+        )}
+        {tab === 'states' && (
+          <StatesView
+            selectedEntityIdx={selectedEntityIdx}
+            setSelectedEntityIdx={setSelectedEntityIdx}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onViewStateOnMap={(idx) => {
+              setMapEntityIdx(idx);
+              setTab('map');
+            }}
+            onJumpConvention={(idx) => {
+              setSelectedConvIdx(idx);
+              setTab('conventions');
+            }}
+          />
+        )}
+        {tab === 'conventions' && (
+          <ConventionsView
+            selectedConvIdx={selectedConvIdx}
+            setSelectedConvIdx={setSelectedConvIdx}
+            onViewConvOnMap={(idx) => {
+              setMapMode('convention');
+              setMapConvIdx(idx);
+              setTab('map');
+            }}
+            onJumpEntity={(idx) => {
+              setSelectedEntityIdx(idx);
+              setTab('states');
+            }}
+          />
+        )}
+        {tab === 'compare' && (
+          <CompareView compareIds={compareIds} setCompareIds={setCompareIds} />
+        )}
+        {tab === 'matrix' && (
+          <MatrixView
+            onJumpEntity={(idx) => {
+              setSelectedEntityIdx(idx);
+              setTab('states');
+            }}
+            onViewConvOnMap={(idx) => {
+              setMapMode('convention');
+              setMapConvIdx(idx);
+              setTab('map');
+            }}
+          />
+        )}
+        {tab === 'analytics' && (
+          <AnalyticsView
+            onJumpEntity={(idx) => {
+              setSelectedEntityIdx(idx);
+              setTab('states');
+            }}
+            onViewConvOnMap={(idx) => {
+              setMapMode('convention');
+              setMapConvIdx(idx);
+              setTab('map');
+            }}
+          />
+        )}
+      </main>
+
+      {/* Editorial Footer */}
+      <footer
+        className="mt-8 border-t"
+        style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface)' }}
+      >
+        <div
+          className="max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <div className="font-mono">
+            SOURCES: IMO <span className="underline">x-Status.xlsx</span> ({META.asOfIMO}) · UN TREATY COLLECTION CH. XXI ({META.asOfUN})
+          </div>
+          <div className="flex items-center gap-3 shrink-0 font-mono">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--success)' }} />
+              Ratified (x)
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--warning)' }} />
+              Denounced (d)
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 border inline-block" style={{ borderColor: 'var(--border)' }} />
               Not Party
             </span>
           </div>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }

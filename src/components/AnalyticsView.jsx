@@ -54,7 +54,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
     <div className="space-y-5">
       {/* Custom Query Builder */}
       <div
-        className="rounded-xl border p-4 sm:p-5 space-y-4"
+        className="rounded-xs border p-4 sm:p-5 space-y-4"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -91,7 +91,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* MUST HAVE */}
-          <div className="rounded-lg border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+          <div className="rounded-xs border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
             <div className="text-xs font-semibold" style={{ color: 'var(--success)' }}>
               MUST HAVE RATIFIED (✓)
             </div>
@@ -135,7 +135,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
           </div>
 
           {/* MUST NOT */}
-          <div className="rounded-lg border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+          <div className="rounded-xs border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
             <div className="text-xs font-semibold" style={{ color: 'var(--danger)' }}>
               NOT RATIFIED (Exclude ✓)
             </div>
@@ -179,7 +179,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
           </div>
 
           {/* DENOUNCED */}
-          <div className="rounded-lg border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
+          <div className="rounded-xs border p-3 space-y-2" style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}>
             <div className="text-xs font-semibold" style={{ color: 'var(--warning)' }}>
               DENOUNCED (d)
             </div>
@@ -235,7 +235,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
             </div>
             <button
               onClick={exportQueryCSV}
-              className="px-2.5 py-1 text-xs font-medium rounded-lg border cursor-pointer"
+              className="px-2.5 py-1 text-xs font-medium rounded-xs border cursor-pointer"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
             >
               Export Matches CSV
@@ -263,7 +263,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
 
       {/* Domain Average Adoption */}
       <div
-        className="rounded-xl border p-4 sm:p-5 space-y-3"
+        className="rounded-xs border p-4 sm:p-5 space-y-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <h3 className="text-sm sm:text-base font-semibold">Average Global Adoption by Maritime Domain</h3>
@@ -291,7 +291,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
       {/* Top 10 & Least 10 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div
-          className="rounded-xl border p-4 sm:p-5 space-y-3"
+          className="rounded-xs border p-4 sm:p-5 space-y-3"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <h3 className="text-sm sm:text-base font-semibold">Top 10 Most Widely Ratified (Click to Map)</h3>
@@ -319,7 +319,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
         </div>
 
         <div
-          className="rounded-xl border p-4 sm:p-5 space-y-3"
+          className="rounded-xs border p-4 sm:p-5 space-y-3"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <h3 className="text-sm sm:text-base font-semibold">10 Least Ratified Instruments (Click to Map)</h3>
@@ -352,7 +352,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
 
       {/* Denunciation Tracker */}
       <div
-        className="rounded-xl border p-4 sm:p-5 space-y-3"
+        className="rounded-xs border p-4 sm:p-5 space-y-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div>
@@ -366,7 +366,7 @@ export default function AnalyticsView({ onJumpEntity, onViewConvOnMap }) {
             <button
               key={c.i}
               onClick={() => onViewConvOnMap(c.i)}
-              className="text-left p-3 rounded-lg border cursor-pointer hover:opacity-80"
+              className="text-left p-3 rounded-xs border cursor-pointer hover:opacity-80"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
             >
               <div className="text-xs font-semibold truncate">{c.n}</div>

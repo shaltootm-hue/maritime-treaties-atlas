@@ -80,7 +80,7 @@ export default function StatesView({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       {/* Master List */}
       <div
-        className={`lg:col-span-4 rounded-xl border overflow-hidden flex-col ${
+        className={`lg:col-span-4 rounded-xs border overflow-hidden flex-col ${
           mobileDetail ? 'hidden lg:flex' : 'flex'
         }`}
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
@@ -91,14 +91,14 @@ export default function StatesView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${ENTITIES.length} states & entities...`}
-            className="w-full px-3 py-1.5 text-xs sm:text-sm rounded-lg border focus:outline-none"
+            className="w-full px-3 py-1.5 text-xs sm:text-sm rounded-xs border focus:outline-none"
             style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
           />
           <div className="flex gap-2">
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border"
+              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ALL">All Entities ({ENTITIES.length})</option>
@@ -109,7 +109,7 @@ export default function StatesView({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-lg border"
+              className="flex-1 min-w-0 px-2 py-1 text-xs rounded-xs border"
               style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
             >
               <option value="ratified_desc">Most Ratified</option>
@@ -193,7 +193,7 @@ export default function StatesView({
         </button>
 
         <div
-          className="rounded-xl border p-4 sm:p-5 space-y-4"
+          className="rounded-xs border p-4 sm:p-5 space-y-4"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -231,14 +231,14 @@ export default function StatesView({
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
               <button
                 onClick={() => onViewStateOnMap(sel.idx)}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium rounded-xs border cursor-pointer"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 View on Map
               </button>
               <button
                 onClick={() => onToggleCompare(sel.idx)}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium rounded-xs border cursor-pointer"
                 style={
                   inCompare
                     ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)', borderColor: 'var(--primary)' }
@@ -249,7 +249,7 @@ export default function StatesView({
               </button>
               <button
                 onClick={exportStateCSV}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
+                className="px-3 py-1.5 text-xs font-medium rounded-xs border cursor-pointer"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 CSV
@@ -264,7 +264,7 @@ export default function StatesView({
             {catStats.map((cs) => (
               <div
                 key={cs.cat}
-                className="rounded-lg border p-2.5"
+                className="rounded-xs border p-2.5"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
               >
                 <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }} title={cs.cat}>
@@ -294,7 +294,7 @@ export default function StatesView({
 
         {/* Treaties List */}
         <div
-          className="rounded-xl border overflow-hidden"
+          className="rounded-xs border overflow-hidden"
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div
@@ -327,7 +327,7 @@ export default function StatesView({
               <select
                 value={convAgencyFilter}
                 onChange={(e) => setConvAgencyFilter(e.target.value)}
-                className="px-2 py-1 text-xs rounded-lg border"
+                className="px-2 py-1 text-xs rounded-xs border"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               >
                 <option value="ALL">UN + IMO</option>
@@ -337,7 +337,7 @@ export default function StatesView({
               <select
                 value={convCatFilter}
                 onChange={(e) => setConvCatFilter(e.target.value)}
-                className="px-2 py-1 text-xs rounded-lg border"
+                className="px-2 py-1 text-xs rounded-xs border"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               >
                 <option value="ALL">All Domains</option>
@@ -352,7 +352,7 @@ export default function StatesView({
                 value={convSearch}
                 onChange={(e) => setConvSearch(e.target.value)}
                 placeholder="Filter..."
-                className="w-28 sm:w-36 px-2.5 py-1 text-xs rounded-lg border focus:outline-none"
+                className="w-28 sm:w-36 px-2.5 py-1 text-xs rounded-xs border focus:outline-none"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               />
             </div>
