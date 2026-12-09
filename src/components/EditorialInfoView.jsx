@@ -227,6 +227,18 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 change continuously, please verify critical standings directly against the official depositary.
               </p>
             </section>
+
+            <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h2 className="serif-display text-xl sm:text-2xl font-bold">Suggested Citation</h2>
+              <p>
+                When referencing maps, tables, or exported datasets from this archive, please cite:
+              </p>
+              <p>
+                <code className="font-mono text-xs px-1.5 py-0.5 border" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
+                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated 9 December 2026.
+                </code>
+              </p>
+            </section>
           </>
         )}
 
@@ -273,7 +285,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 export CSV datasets and reference charts from this site for academic, journalistic, or professional
                 use with attribution (
                 <code className="font-mono text-xs px-1.5 py-0.5 border" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-                  Maritime Treaties Atlas, updated 9 December 2026
+                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated 9 December 2026.
                 </code>
                 ).
               </p>

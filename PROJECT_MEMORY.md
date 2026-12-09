@@ -11,11 +11,12 @@
 
 ## 2. Live Infrastructure & Repositories
 - **GitHub Repository:** `https://github.com/shaltootm-hue/maritime-treaties-atlas` (branch `main`, public, attached to project)
-- **Hosting / Deployment:** **Cloudflare Workers (Static Assets)** connected to GitHub `main`
-  - Config file: [`wrangler.jsonc`](./wrangler.jsonc) (`assets.directory = "./dist"`, `not_found_handling = "single-page-application"`)
+- **Production Domain:** `https://maritimetreaties.org` (`www.maritimetreaties.org` permanently 301-redirects to apex)
+- **Hosting / Deployment:** **Cloudflare Workers (Static Assets + Worker entrypoint)** connected to GitHub `main`
+  - Config file: [`wrangler.jsonc`](./wrangler.jsonc) (`main = "./worker/index.js"`, `assets.directory = "./dist"`, `not_found_handling = "single-page-application"`, `run_worker_first = true`, custom domain routes for `maritimetreaties.org` and `www.maritimetreaties.org`)
   - Build command: `npm run build`
   - Deploy command: `npx wrangler deploy`
-  - Every push to `main` auto-deploys to the Production `workers.dev` URL.
+  - Every push to `main` auto-deploys to `https://maritimetreaties.org`.
 - **Google Drive Source Folder:** `IMO Conventions Ratification status/` (Folder ID: `1Ig1sskZi3X22zvw7_TWM5HyH068eQQBR`, file `x-Status (1).xlsx` ID: `1hHtb7eXpLxs2VqREHo7q794IvKXLvqlC`)
 
 ---
@@ -51,4 +52,3 @@
 - Plain-English treaty summaries, adoption/entry-into-force years, and direct links to official IMO/UN texts.
 - Additional maritime statistics: world merchant fleet tonnage % per convention, entry-into-force thresholds, regional blocs (EU, ASEAN, Paris MoU, Tokyo MoU), and monthly ratification changelog diffs.
 - Methodology & "Cite this data" modal/page for academic & legal trust.
-- Custom domain setup in Cloudflare when ready.
