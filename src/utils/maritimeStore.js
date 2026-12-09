@@ -54,6 +54,7 @@ export const REGIONS = [
 export const META = {
   asOfIMO: rawData.asOfIMO,
   asOfUN: rawData.asOfUN,
+  updated: '9 December 2026',
 };
 
 export function toSlug(str) {
@@ -332,7 +333,7 @@ function inferYearFromName(name) {
 export function getTreatyMetadata(conv) {
   const custom = TREATY_METADATA_OVERRIDES[conv.i];
   const year = inferYearFromName(conv.n);
-  const asOf = conv.o === 'UN' ? META.asOfUN : META.asOfIMO;
+  const asOf = META.updated;
   if (custom) {
     return {
       ...custom,

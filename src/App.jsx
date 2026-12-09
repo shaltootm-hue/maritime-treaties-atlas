@@ -34,6 +34,8 @@ import CompareView from './components/CompareView';
 import MatrixView from './components/MatrixView';
 import AnalyticsView from './components/AnalyticsView';
 import PortolanCompassBackdrop from './components/PortolanCompassBackdrop';
+import SiteFooter from './components/SiteFooter';
+import EditorialInfoView from './components/EditorialInfoView';
 
 const TABS = [
   { id: 'map', label: 'Atlas', icon: Globe },
@@ -43,6 +45,12 @@ const TABS = [
   { id: 'matrix', label: 'Matrix', icon: Grid3X3 },
   { id: 'analytics', label: 'Query & Stats', icon: BarChart3 },
 ];
+
+const INFO_VIEW_TITLES = {
+  about: 'About',
+  methodology: 'Methodology',
+  legal: 'Legal Notice',
+};
 
 const BROADSHEET_INSIGHTS = [
   {
@@ -66,6 +74,7 @@ function readInitialURLState() {
   if (typeof window === 'undefined') return { tab: 'home' };
   const params = new URLSearchParams(window.location.search);
   const view = params.get('view');
+  const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   const treaty = findConventionBySlug(params.get('treaty'));
   const ent = findEntityByQuery(params.get('state'));
   const mode = params.get('mode');
@@ -81,8 +90,10 @@ function readInitialURLState() {
 
   const normalizedView = view === 'stats' ? 'analytics' : view;
   let initialTab = 'home';
-  if (TABS.some((t) => t.id === normalizedView)) {
+  if (TABS.some((t) => t.id === normalizedView) || INFO_VIEW_TITLES[normalizedView]) {
     initialTab = normalizedView;
+  } else if (INFO_VIEW_TITLES[pathSlug]) {
+    initialTab = pathSlug;
   } else if (compareIds) {
     initialTab = 'compare';
   } else if (treaty || ent || mode) {
@@ -153,13 +164,16 @@ export default function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const activeTabObj = TABS.find((t) => t.id === tab);
+    const infoTitle = INFO_VIEW_TITLES[tab];
     document.title = activeTabObj
       ? `${activeTabObj.label} | Maritime Treaties Atlas`
-      : 'Maritime Treaties Atlas — IMO & UN Law of the Sea';
+      : infoTitle
+        ? `${infoTitle} | Maritime Treaties Atlas`
+        : 'Maritime Treaties Atlas — Independent Law of the Sea Archive';
 
     if (tab === 'home') {
-      if (window.location.search) {
-        window.history.replaceState(null, '', window.location.pathname);
+      if (window.location.search || window.location.pathname !== '/') {
+        window.history.replaceState(null, '', '/');
       }
       return;
     }
@@ -184,7 +198,7 @@ export default function App() {
         compareIds.map((id) => toSlug(ENTITIES[id]?.name || '')).filter(Boolean).join(',')
       );
     }
-    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    const newUrl = `/?${params.toString()}`;
     window.history.replaceState(null, '', newUrl);
   }, [tab, mapMode, mapConvIdx, mapEntityIdx, selectedEntityIdx, selectedConvIdx, compareIds]);
 
@@ -316,7 +330,9 @@ export default function App() {
               <span className="font-semibold" style={{ color: 'var(--primary)' }} aria-hidden="true">
                 ●
               </span>
-              <span>IMO ({META.asOfIMO}) &amp; UN DOALOS ({META.asOfUN})</span>
+              <span className="truncate">
+                UPDATED {META.updated.toUpperCase()} · INDEPENDENT ARCHIVE — NOT AFFILIATED WITH ANY ORGANIZATION
+              </span>
             </div>
             <div className="hidden sm:flex items-center gap-3 opacity-75 shrink-0">
               <span>51°29&apos;N 0°07&apos;W · LONDON</span>
@@ -779,36 +795,18 @@ export default function App() {
             copiedLink={copiedLink}
           />
         )}
+        {INFO_VIEW_TITLES[tab] && (
+          <EditorialInfoView
+            page={tab}
+            onSelectPage={(nextPage) => setTab(nextPage)}
+            onBackHome={() => setTab('home')}
+            onOpenAtlas={() => setTab('map')}
+          />
+        )}
       </main>
 
-      {/* Editorial Footer */}
-      <footer
-        className={`${isMapWorkspace ? 'mt-4' : 'mt-8'} border-t`}
-        style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--surface)' }}
-      >
-        <div
-          className={`${isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'} mx-auto px-3 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs`}
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <div className="font-mono">
-            SOURCES: IMO <span className="underline">x-Status.xlsx</span> ({META.asOfIMO}) · UN TREATY COLLECTION CH. XXI ({META.asOfUN})
-          </div>
-          <div className="flex items-center gap-3 shrink-0 font-mono">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--success)' }} />
-              Ratified (x)
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--warning)' }} />
-              Denounced (d)
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 border inline-block" style={{ borderColor: 'var(--border)' }} />
-              Not Party
-            </span>
-          </div>
-        </div>
-      </footer>
+      {/* Quiet Archival Footer */}
+      <SiteFooter activeView={tab} onNavigate={(nextView) => setTab(nextView)} isMapWorkspace={isMapWorkspace} />
     </div>
   );
 }

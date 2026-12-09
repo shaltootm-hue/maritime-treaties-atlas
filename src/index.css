@@ -99,9 +99,10 @@ body {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;
-  max-height: 175px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
+  line-height: 1.25;
+  padding-top: 6px;
+  padding-bottom: 4px;
 }
 
 .sticky-col {
