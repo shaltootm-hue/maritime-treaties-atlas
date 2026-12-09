@@ -31,7 +31,12 @@
   - Top Admiralty masthead (`#091B2A` with `3px` Buoy Vermilion bottom border) + edition dateline + navigation (`Atlas`, `States`, `Conventions`, `Compare`, `Matrix`, `Query & Stats`) + **Share** (Copy Deep Link) + **CSV** + Theme toggle.
   - Editorial briefing hero with **Universal Instant Search** (searches all 201 states & 64 treaties simultaneously).
   - **3-Column Broadsheet Insight Strip** (UNCLOS 1982: 172 parties; BBNJ High Seas 2023: 119 parties; CLC 1969: 80 denunciations) wired directly to the live map.
-- **Shareable Deep-Link URLs:** Synced via `URLSearchParams` (`?view=map|states|conventions|compare|matrix|analytics`, `&mode=convention|heatmap`, `&treaty=<slug>`, `&state=<slug>`, `&compare=...`).
+- **Interactive Atlas UX (`?view=map`):**
+  - Launches with **no state pre-selected** (`mapEntityIdx = null`) so the world map opens cleanly at **100% full width** (`lg:col-span-12`) with no highlighted country and the `Inspect a state...` toolbar selector showing its placeholder.
+  - The right-hand **State Inspector** (`lg:col-span-4`, sharp `1px` hairline borders, zero rounded corners, zero drop shadows) opens **on demand** when clicking a country/pin, picking a state in `Inspect a state...`, or opening an explicit deep link (`&state=<slug>`).
+  - Dismissing the inspector via its top-right `×` button (`aria-label="Close state inspector"`), pressing `Escape`, or clicking empty ocean background resets selection to `null`, removes `&state=` from the URL, and restores the full-width map.
+  - **Safeguard for `STATES` tab (`?view=states`):** Retains a valid fallback state (Norway) when opened without `&state=` so the dossier view never renders empty.
+- **Shareable Deep-Link URLs:** Synced via `URLSearchParams` (`?view=map|states|conventions|compare|matrix|analytics`, `&mode=convention|heatmap`, `&treaty=<slug>`, `&state=<slug>` omitted on `?view=map` when no state is selected, `&compare=...`).
 
 ---
 
