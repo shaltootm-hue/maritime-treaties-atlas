@@ -1,65 +1,110 @@
 @import "tailwindcss";
 
 :root {
-  /* Admiralty Chart & Buoy Vermilion (Day / Vellum) */
-  --bg: #F4F1EA;
-  --surface: #FAF8F3;
-  --surface-muted: #EAE5D9;
-  --surface-hover: #E2DCCD;
-  --border: #C8C1B2;
-  --border-strong: #091B2A;
-  --text: #091B2A;
-  --text-muted: #4A5968;
-  --primary: #C83E2B;
-  --primary-fg: #FFFFFF;
-  --masthead-bg: #091B2A;
-  --masthead-fg: #F4F1EA;
-  --success: #0E6B64;
-  --warning: #B4690E;
-  --danger: #C83E2B;
-  --un-accent: #0E6B64;
-  --ocean-fill: #E5ECF0;
-  --ocean-stroke: #B8C9D4;
+  color-scheme: light dark;
 
-  --cat-un: #0E6B64;
-  --cat-gov: #091B2A;
-  --cat-safety: #1D4E89;
-  --cat-env: #0E6B64;
-  --cat-liab: #B4690E;
-  --cat-sec: #526071;
-  --compass-ink: #0F1E2E;
-  --lookup-bg: #F8F7F4;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Pelagic Folio — Light Mode (Sea-Mist & Pelagic Emerald) */
+  --bg: #F7FAF8;
+  --surface: #FFFFFF;
+  --surface-low: #F1F4F2;
+  --surface-muted: #EBEFED;
+  --surface-high: #E6E9E7;
+  --surface-hover: #E0E3E1;
+  --surface-variant: #DBE5DF;
+  --border: #BFC9C3;
+  --border-strong: #6F7975;
+  --text: #181C1C;
+  --text-muted: #3F4945;
+
+  --primary: #004435;
+  --primary-container: #135D4B;
+  --primary-fg: #FFFFFF;
+  --secondary: #A23E18;
+  --secondary-fg: #FFFFFF;
+  --accent: #C85A32;
+  --accent-soft: #FFEDE8;
+  --on-secondary-container: #5C1900;
+
+  --strip-bg: #004435;
+  --strip-fg: #FFFFFF;
+  --strip-border: #135D4B;
+
+  --success: #135D4B;
+  --warning: #A23E18;
+  --danger: #BA1A1A;
+  --un-accent: #004435;
+
+  --ocean-fill: #E8F1ED;
+  --ocean-stroke: #BFC9C3;
+
+  --cat-un: #004435;
+  --cat-gov: #135D4B;
+  --cat-safety: #1D5B50;
+  --cat-env: #135D4B;
+  --cat-liab: #C85A32;
+  --cat-sec: #3F4945;
+  --compass-ink: #004435;
+  --lookup-bg: #F1F4F2;
+
+  --card-shadow: 0 8px 24px -6px rgba(0, 32, 24, 0.08);
+  --card-shadow-sm: 0 1px 2px rgba(0, 32, 24, 0.05);
 }
 
 [data-theme="dark"] {
-  /* Admiralty Night Bridge */
-  --bg: #07131E;
-  --surface: #0C1E2E;
-  --surface-muted: #132A3E;
-  --surface-hover: #1A3750;
-  --border: #203B52;
-  --border-strong: #E6E1D6;
-  --text: #F4F1EA;
-  --text-muted: #93A8B8;
-  --primary: #E0523D;
-  --primary-fg: #FFFFFF;
-  --masthead-bg: #040B12;
-  --masthead-fg: #F4F1EA;
-  --success: #22A89C;
-  --warning: #E0912B;
-  --danger: #E0523D;
-  --un-accent: #22A89C;
-  --ocean-fill: #0A1B2A;
-  --ocean-stroke: #1B364D;
+  color-scheme: dark;
 
-  --cat-un: #22A89C;
-  --cat-gov: #7FB3D5;
-  --cat-safety: #5CA4D6;
-  --cat-env: #22A89C;
-  --cat-liab: #E0912B;
-  --cat-sec: #93A8B8;
-  --compass-ink: #D8E4EE;
-  --lookup-bg: #0C1E2E;
+  /* Pelagic Folio — Dark Mode */
+  --bg: #101413;
+  --surface: #181C1C;
+  --surface-low: #1C201F;
+  --surface-muted: #272B2A;
+  --surface-high: #313635;
+  --surface-hover: #363A39;
+  --surface-variant: #253832;
+  --border: #3F4945;
+  --border-strong: #89938E;
+  --text: #E0E3E1;
+  --text-muted: #BFC9C3;
+
+  --primary: #90D4BD;
+  --primary-container: #135D4B;
+  --primary-fg: #00382B;
+  --secondary: #FFB59C;
+  --secondary-fg: #5C1900;
+  --accent: #FFB59C;
+  --accent-soft: #852A03;
+  --on-secondary-container: #FFDBCF;
+
+  --strip-bg: #0B0F0E;
+  --strip-fg: #E0E3E1;
+  --strip-border: #3F4945;
+
+  --success: #90D4BD;
+  --warning: #FFB59C;
+  --danger: #FFB4AB;
+  --un-accent: #90D4BD;
+
+  --ocean-fill: #131B19;
+  --ocean-stroke: #2B3935;
+
+  --cat-un: #90D4BD;
+  --cat-gov: #6BBFA4;
+  --cat-safety: #7ECBB2;
+  --cat-env: #90D4BD;
+  --cat-liab: #FFB59C;
+  --cat-sec: #BFC9C3;
+  --compass-ink: #90D4BD;
+  --lookup-bg: #181C1C;
+
+  --card-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.35);
+  --card-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -70,21 +115,37 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'PT Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.serif-display {
-  font-family: 'Newsreader', Georgia, 'Palatino Linotype', serif;
-  letter-spacing: -0.02em;
+.serif-display,
+.font-display,
+.font-headline {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: -0.015em;
 }
 
 .font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.folio-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow-sm);
+}
+
+.folio-card-elevated {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -112,11 +173,11 @@ body {
 }
 
 .country-path {
-  transition: fill 160ms ease, opacity 140ms ease;
+  transition: fill 120ms ease-out, opacity 120ms ease-out;
   cursor: pointer;
 }
 .country-path:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
 }
 .country-path.unmatched {
   cursor: default;
@@ -126,7 +187,7 @@ body {
 }
 
 .pin-dot {
-  transition: r 140ms ease, fill 160ms ease;
+  transition: r 120ms ease-out, fill 120ms ease-out;
   cursor: pointer;
 }
 
@@ -137,8 +198,8 @@ body {
 .admiralty-grid-bg {
   background-color: var(--bg);
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--ocean-stroke) 32%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--ocean-stroke) 32%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in oklab, var(--ocean-stroke) 28%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ocean-stroke) 28%, transparent) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -147,39 +208,37 @@ body {
   outline-offset: 2px;
 }
 
+@media (forced-colors: active) {
+  .folio-card,
+  .folio-card-elevated {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
 /* Cartographic Launch Transition (/ -> ?view=map) */
 @media (prefers-reduced-motion: no-preference) {
   .atlas-landing-exit {
     opacity: 0;
-    transform: translateY(-14px);
+    transform: translateY(-12px);
     transition:
-      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
-  }
-
-  .atlas-compass-exit {
-    opacity: 0;
-    transform: rotate(20deg) scale(1.03);
-    transform-origin: 69% 42%;
-    transition:
-      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 160ms cubic-bezier(0.3, 0, 1, 1),
+      transform 160ms cubic-bezier(0.3, 0, 1, 1);
     will-change: opacity, transform;
   }
 
   .atlas-toolbar-enter {
-    animation: atlasToolbarEnter 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: atlasToolbarEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
     will-change: opacity, transform;
   }
 
   .atlas-canvas-enter {
-    animation: atlasCanvasEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: atlasCanvasEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
     will-change: opacity, transform;
   }
 
   .atlas-inspector-enter {
-    animation: atlasInspectorEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: atlasInspectorEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
     will-change: opacity, transform;
   }
 
@@ -229,5 +288,3 @@ body {
     }
   }
 }
-
-

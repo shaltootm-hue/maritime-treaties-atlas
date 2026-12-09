@@ -9,6 +9,7 @@ import {
   getEntityDomainStats,
   getTreatyMetadata,
 } from '../utils/maritimeStore';
+import { AgencyBadge } from './Badges';
 
 export default function StatesView({
   selectedEntityIdx,
@@ -36,7 +37,7 @@ export default function StatesView({
         label: 'UN Law of the Sea',
         value: `${unStats.rat}/${unStats.total}`,
         sub: `${Math.round(unStats.pct)}%`,
-        accent: 'var(--success)',
+        accent: 'var(--primary)',
       },
       {
         label: 'IMO Safety & SAR',
@@ -48,13 +49,13 @@ export default function StatesView({
         label: 'IMO Environment',
         value: `${envStats.rat}/${envStats.total}`,
         sub: `${Math.round(envStats.pct)}%`,
-        accent: 'var(--text)',
+        accent: 'var(--primary)',
       },
       {
         label: 'Denunciations',
         value: String(sel.denounced),
         sub: sel.denounced === 1 ? 'instrument' : 'instruments',
-        accent: sel.denounced > 0 ? 'var(--warning)' : 'var(--text-muted)',
+        accent: sel.denounced > 0 ? 'var(--secondary)' : 'var(--text-muted)',
       },
     ];
   }, [sel]);
@@ -101,16 +102,16 @@ export default function StatesView({
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 py-2">
-      {/* Slim State Switcher Strip */}
+    <div className="space-y-6">
+      {/* Dossier Selector Bar */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b"
         style={{ borderColor: 'var(--border)' }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0 w-full sm:w-auto">
           <label
             htmlFor="state-dossier-switcher"
-            className="text-[10px] font-mono uppercase tracking-widest font-semibold shrink-0"
+            className="text-xs font-mono uppercase tracking-wide shrink-0"
             style={{ color: 'var(--text-muted)' }}
           >
             State Dossier ({ENTITIES.length})
@@ -119,7 +120,7 @@ export default function StatesView({
             id="state-dossier-switcher"
             value={sel.idx}
             onChange={(e) => setSelectedEntityIdx(Number(e.target.value))}
-            className="w-full min-w-0 sm:w-64 px-2.5 py-1.5 text-xs border"
+            className="w-full min-w-0 sm:w-72 px-3 py-1.5 rounded-lg text-sm border"
             style={{
               backgroundColor: 'var(--surface)',
               borderColor: 'var(--border)',
@@ -133,22 +134,29 @@ export default function StatesView({
             ))}
           </select>
         </div>
-        <div className="text-[11px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-          CLASSIFICATION: {sel.typeLabel}
-        </div>
+        <span
+          className="inline-flex items-center px-3 py-1 rounded-full border text-xs font-mono uppercase self-start sm:self-auto"
+          style={{
+            backgroundColor: 'var(--surface-low)',
+            borderColor: 'var(--border)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          Classification: {sel.typeLabel}
+        </span>
       </div>
 
-      {/* Editorial Dossier Header */}
+      {/* Country Hero Header */}
       <header className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-2 min-w-0">
+          <div className="space-y-1.5 min-w-0">
             <div
-              className="text-xs font-mono uppercase tracking-widest font-semibold tabular-nums"
-              style={{ color: 'var(--primary)' }}
+              className="text-xs font-mono uppercase tracking-wide tabular-nums"
+              style={{ color: 'var(--secondary)' }}
             >
-              RANK #{sel.rank} · {sel.ratified}/{TOTAL_CONVS} TREATIES · {sel.pct.toFixed(1)}%
+              Rank #{sel.rank} · {sel.ratified}/{TOTAL_CONVS} Treaties · {sel.pct.toFixed(1)}% Coverage
             </div>
-            <h1 className="serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[48px] font-bold leading-[1.1] tracking-tight">
               {sel.name}
             </h1>
           </div>
@@ -157,75 +165,59 @@ export default function StatesView({
             <button
               type="button"
               onClick={() => onCompareState(sel.idx)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-mono font-semibold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold cursor-pointer transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: 'var(--primary)',
-                color: 'var(--primary-fg)',
+                backgroundColor: 'var(--secondary)',
+                color: 'var(--secondary-fg)',
               }}
             >
               <span>Compare State</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onViewStateOnMap(sel.idx)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
               style={{
                 backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text)',
+                borderColor: 'var(--border)',
+                color: 'var(--primary)',
               }}
             >
-              <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>View on Atlas Map</span>
             </button>
             <button
               type="button"
               onClick={exportStateCSV}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
               style={{
                 backgroundColor: 'var(--surface)',
                 borderColor: 'var(--border)',
-                color: 'var(--text)',
+                color: 'var(--primary)',
               }}
             >
-              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Export CSV</span>
             </button>
           </div>
         </div>
 
-        {/* 4-Cell Horizontal Summary Strip Separated by 1px Vertical Hairlines */}
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 border"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
-            borderTop: '2px solid var(--border-strong)',
-          }}
-        >
-          {summaryCells.map((cell, i) => (
-            <div
-              key={cell.label}
-              className={`p-4 sm:p-5 ${i >= 2 ? 'border-t lg:border-t-0' : ''} ${
-                i % 2 === 1 ? 'border-l' : i > 0 ? 'lg:border-l' : ''
-              }`}
-              style={{ borderColor: 'var(--border)' }}
-            >
-              <div
-                className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider"
-                style={{ color: 'var(--text-muted)' }}
-              >
+        {/* 4-Column Compliance Summary Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {summaryCells.map((cell) => (
+            <div key={cell.label} className="folio-card p-5 flex flex-col gap-1">
+              <span className="font-mono text-xs uppercase" style={{ color: 'var(--text-muted)' }}>
                 {cell.label}
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
+              </span>
+              <div className="flex items-baseline gap-2">
                 <span
-                  className="serif-display text-2xl sm:text-3xl font-bold tabular-nums"
+                  className="font-headline text-2xl sm:text-3xl font-bold tabular-nums"
                   style={{ color: cell.accent }}
                 >
                   {cell.value}
                 </span>
-                <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
                   {cell.sub}
                 </span>
               </div>
@@ -234,35 +226,42 @@ export default function StatesView({
         </div>
       </header>
 
-      {/* Scannable Vertical Treaty Ledger with Sticky Filter Bar */}
+      {/* Scannable Vertical Treaty Ledger with Filter Bar */}
       <section aria-label="State treaty ratification ledger" className="space-y-4">
         <div
-          className="sticky top-[78px] z-20 border px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+          className="sticky top-16 z-20 rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           style={{
-            backgroundColor: 'var(--bg)',
+            backgroundColor: 'var(--surface-low)',
             borderColor: 'var(--border)',
           }}
         >
-          <div className="flex max-w-full overflow-x-auto no-scrollbar border" style={{ borderColor: 'var(--border)' }}>
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               ['ALL', `All (${TOTAL_CONVS})`],
               ['x', `Ratified (${sel.ratified})`],
               ['.', `Not Ratified (${sel.notParty})`],
               ['d', `Denounced (${sel.denounced})`],
-            ].map(([val, lbl], i) => {
+            ].map(([val, lbl]) => {
               const active = convStatusFilter === val;
               return (
                 <button
                   type="button"
                   key={val}
                   onClick={() => setConvStatusFilter(val)}
-                  className="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
-                  style={{
-                    borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
-                    ...(active
-                      ? { backgroundColor: 'var(--text)', color: 'var(--bg)', fontWeight: 600 }
-                      : { backgroundColor: 'var(--surface)', color: 'var(--text-muted)' }),
-                  }}
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors tabular-nums border"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: 'var(--primary)',
+                          color: 'var(--primary-fg)',
+                          borderColor: 'var(--primary)',
+                        }
+                      : {
+                          backgroundColor: 'var(--surface)',
+                          color: 'var(--text-muted)',
+                          borderColor: 'var(--border)',
+                        }
+                  }
                 >
                   {lbl}
                 </button>
@@ -270,9 +269,12 @@ export default function StatesView({
             })}
           </div>
 
-          <div className="relative sm:w-64">
+          <div
+            className="flex items-center gap-2 sm:w-72 px-3 py-1.5 rounded-lg border"
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
             <Search
-              className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 shrink-0"
               style={{ color: 'var(--text-muted)' }}
               aria-hidden="true"
             />
@@ -282,87 +284,89 @@ export default function StatesView({
               value={convSearch}
               onChange={(e) => setConvSearch(e.target.value)}
               placeholder="Filter treaties by keyword..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs border"
-              style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border)',
-                color: 'var(--text)',
-              }}
+              className="w-full border-0 bg-transparent text-sm focus:outline-none py-0.5"
+              style={{ color: 'var(--text)' }}
             />
           </div>
         </div>
 
         {groupedTreaties.length > 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {groupedTreaties.map((group) => (
-              <div
-                key={group.cat}
-                className="border"
-                style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-              >
-                {/* Quiet Uppercase Monospace Domain Section Header */}
+              <div key={group.cat} className="folio-card overflow-hidden">
+                {/* Domain Section Header */}
                 <div
-                  className="px-4 py-2.5 border-b flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-widest"
+                  className="px-5 py-3 border-b flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wide"
                   style={{
-                    backgroundColor: 'var(--surface-muted)',
+                    backgroundColor: 'var(--surface-low)',
                     borderColor: 'var(--border)',
-                    color: 'var(--text-muted)',
                   }}
                 >
-                  <span className="font-semibold">{group.cat}</span>
-                  <span className="tabular-nums">
-                    {group.domainRat}/{group.domainTotal} RATIFIED
+                  <span className="font-bold" style={{ color: 'var(--text)' }}>
+                    {group.cat}
+                  </span>
+                  <span className="tabular-nums font-bold" style={{ color: 'var(--primary)' }}>
+                    {group.domainRat}/{group.domainTotal} Ratified
                   </span>
                 </div>
 
-                {/* Archival Treaty Rows */}
+                {/* Treaty Rows */}
                 <div className="divide-y" style={{ borderColor: 'var(--border)' }}>
                   {group.items.map((c) => {
                     const st = sel.s[c.i];
                     const meta = getTreatyMetadata(c);
                     const dateStamp = meta.inForce
-                      ? `IN FORCE ${meta.inForce}`
+                      ? `In force ${meta.inForce}`
                       : meta.adopted
                         ? meta.adopted
-                        : `${c.ratified} PARTIES`;
+                        : `${c.ratified} parties`;
                     return (
                       <button
                         type="button"
                         key={c.i}
                         onClick={() => onJumpConvention(c.i)}
-                        className="w-full text-left px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-colors cursor-pointer hover:bg-[var(--surface-muted)]/60"
-                        style={{ borderColor: 'var(--border)' }}
+                        className="w-full text-left px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-colors cursor-pointer hover:bg-[var(--surface-low)]"
+                        style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}
                       >
-                        <div className="flex items-baseline gap-2.5 min-w-0 flex-1">
-                          <span
-                            className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 border shrink-0"
-                            style={{
-                              borderColor: 'var(--border)',
-                              color: c.o === 'UN' ? 'var(--un-accent)' : 'var(--text-muted)',
-                              backgroundColor: 'var(--bg)',
-                            }}
-                          >
-                            {c.o}
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <AgencyBadge org={c.o} />
+                          <span className="font-headline text-sm sm:text-base font-semibold truncate">
+                            {c.n}
                           </span>
-                          <span className="text-sm font-medium truncate">{c.n}</span>
                         </div>
 
-                        <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 shrink-0 pl-9 sm:pl-0">
-                          <span className="text-[11px] font-mono uppercase tracking-wider whitespace-nowrap">
+                        <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 shrink-0 pl-10 sm:pl-0">
+                          <span className="text-xs font-mono whitespace-nowrap">
                             {st === 'x' ? (
-                              <span className="font-semibold" style={{ color: 'var(--success)' }}>
-                                ● ACTIVE PARTY
+                              <span
+                                className="inline-flex items-center gap-1.5 font-bold"
+                                style={{ color: 'var(--primary)' }}
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: 'var(--primary)' }}
+                                  aria-hidden="true"
+                                />
+                                Active Party
                               </span>
                             ) : st === 'd' ? (
-                              <span className="font-semibold" style={{ color: 'var(--warning)' }}>
-                                ✕ DENOUNCED
+                              <span
+                                className="inline-flex items-center gap-1.5 font-bold"
+                                style={{ color: 'var(--secondary)' }}
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: 'var(--secondary)' }}
+                                  aria-hidden="true"
+                                />
+                                Denounced
                               </span>
                             ) : (
-                              <span style={{ color: 'var(--text-muted)' }}>· NOT PARTY</span>
+                              <span style={{ color: 'var(--text-muted)' }}>— Not Party</span>
                             )}
                           </span>
                           <span
-                            className="text-[11px] font-mono tabular-nums whitespace-nowrap text-right min-w-[118px]"
+                            className="text-xs font-mono tabular-nums whitespace-nowrap text-right min-w-[130px]"
                             style={{ color: 'var(--text-muted)' }}
                           >
                             {dateStamp}
@@ -377,8 +381,8 @@ export default function StatesView({
           </div>
         ) : (
           <div
-            className="border p-10 text-center text-xs font-mono"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+            className="folio-card p-10 text-center text-sm font-mono"
+            style={{ color: 'var(--text-muted)' }}
           >
             No treaties match this filter ({totalVisibleTreaties} shown).
           </div>

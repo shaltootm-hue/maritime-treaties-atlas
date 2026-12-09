@@ -120,7 +120,7 @@ export default function MatrixView({
       ent,
       conv,
       st,
-      dateStamp: meta.inForce ? `IN FORCE ${meta.inForce}` : meta.adopted || `AS OF ${meta.asOf.toUpperCase()}`,
+      dateStamp: meta.inForce ? `In force ${meta.inForce}` : meta.adopted || `As of ${meta.asOf}`,
     };
   }, [hoveredCell]);
 
@@ -133,17 +133,17 @@ export default function MatrixView({
   }
 
   return (
-    <div className="space-y-5 py-2">
-      {/* Archival Header */}
+    <div className="space-y-6">
+      {/* Header */}
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-2 min-w-0">
+        <div className="space-y-1.5 min-w-0">
           <div
-            className="text-xs font-mono uppercase tracking-widest font-semibold"
-            style={{ color: 'var(--primary)' }}
+            className="text-xs font-mono uppercase tracking-wide tabular-nums"
+            style={{ color: 'var(--secondary)' }}
           >
-            CROSS-REFERENCE LEDGER · {ENTITIES.length} ENTITIES × {TOTAL_CONVS} TREATIES
+            Full-Corpus Grid · {ENTITIES.length} States × {TOTAL_CONVS} Conventions
           </div>
-          <h1 className="serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.1] tracking-tight">
             Ratification Matrix
           </h1>
         </div>
@@ -153,17 +153,17 @@ export default function MatrixView({
             <button
               type="button"
               onClick={onCopyDeepLink}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
               style={{
                 backgroundColor: 'var(--surface)',
                 borderColor: copiedLink ? 'var(--success)' : 'var(--border)',
-                color: 'var(--text)',
+                color: copiedLink ? 'var(--success)' : 'var(--primary)',
               }}
             >
               {copiedLink ? (
-                <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
               ) : (
-                <Link2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               )}
               <span>{copiedLink ? 'Copied' : 'Share'}</span>
             </button>
@@ -171,29 +171,31 @@ export default function MatrixView({
           <button
             type="button"
             onClick={exportCSV}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
             style={{
               backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text)',
+              borderColor: 'var(--border)',
+              color: 'var(--primary)',
             }}
           >
-            <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Export View CSV</span>
           </button>
         </div>
       </header>
 
-      {/* Single Slim Compact Control Toolbar */}
+      {/* Control Toolbar */}
       <div
         role="toolbar"
         aria-label="Matrix controls"
-        className="border px-2.5 py-2 flex flex-wrap xl:flex-nowrap items-center gap-2"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+        className="folio-card px-3.5 py-3 flex flex-wrap xl:flex-nowrap items-center gap-2.5"
       >
-        <div className="relative w-full sm:w-48 shrink-0">
+        <div
+          className="flex items-center gap-2 w-full sm:w-52 px-3 py-1.5 rounded-lg border shrink-0"
+          style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+        >
           <Search
-            className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 shrink-0"
             style={{ color: 'var(--text-muted)' }}
             aria-hidden="true"
           />
@@ -203,8 +205,8 @@ export default function MatrixView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter states..."
-            className="w-full pl-8 pr-2.5 py-1 text-xs border"
-            style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+            className="w-full border-0 bg-transparent text-xs focus:outline-none py-0.5"
+            style={{ color: 'var(--text)' }}
           />
         </div>
 
@@ -212,7 +214,7 @@ export default function MatrixView({
           aria-label="Filter treaty domain"
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
-          className="flex-1 min-w-[180px] px-2.5 py-1 text-xs font-medium border"
+          className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg text-xs font-medium border"
           style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         >
           <option value="ALL">Domain: All {TOTAL_CONVS} Instruments</option>
@@ -227,7 +229,7 @@ export default function MatrixView({
           aria-label="Sort states"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="w-full sm:w-40 px-2 py-1 text-xs border shrink-0"
+          className="w-full sm:w-40 px-2.5 py-1.5 rounded-lg text-xs border shrink-0"
           style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         >
           <option value="ratified_desc">Sort: Most Ratified</option>
@@ -240,7 +242,7 @@ export default function MatrixView({
           aria-label="Minimum ratifications filter"
           value={minRat}
           onChange={(e) => setMinRat(Number(e.target.value))}
-          className="w-full sm:w-36 px-2 py-1 text-xs font-mono border shrink-0"
+          className="w-full sm:w-36 px-2.5 py-1.5 rounded-lg text-xs font-mono border shrink-0"
           style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
         >
           <option value={0}>Min: All (0+)</option>
@@ -250,58 +252,61 @@ export default function MatrixView({
           <option value={50}>Min: 50+</option>
         </select>
 
-        {/* Compact Legend + Dimensions */}
+        {/* Legend + Dimensions */}
         <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono shrink-0 ml-auto pl-1"
+          className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs shrink-0 ml-auto pl-1"
           style={{ color: 'var(--text-muted)' }}
         >
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--success)' }} />
-            Party
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="w-3 h-3 rounded-sm inline-block"
+              style={{ backgroundColor: 'var(--primary-container)' }}
+            />
+            Ratified
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--warning)' }} />
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="w-3 h-3 rounded-sm inline-block"
+              style={{ backgroundColor: 'var(--accent)' }}
+            />
             Denounced
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1.5">
             <span
-              className="w-2.5 h-2.5 border inline-block"
-              style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+              className="w-3 h-3 rounded-sm border inline-block"
+              style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
             />
-            Non-Party
+            Not Party
           </span>
-          <span className="tabular-nums border-l pl-2.5" style={{ borderColor: 'var(--border)' }}>
+          <span className="font-mono tabular-nums border-l pl-3" style={{ borderColor: 'var(--border)' }}>
             {rows.length}×{cols.length}
           </span>
         </div>
       </div>
 
-      {/* Archival Cross-Reference Table */}
-      <div
-        className="border overflow-hidden"
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-      >
+      {/* Ratification Matrix Card */}
+      <div className="folio-card overflow-hidden">
         <div
-          className="overflow-auto max-h-[540px]"
+          className="overflow-auto max-h-[560px]"
           onMouseLeave={() => setHoveredCell(null)}
         >
           <table className="w-full border-collapse text-xs">
             <caption className="sr-only">Maritime treaty ratification cross-reference matrix</caption>
             <thead
               className="sticky top-0 z-20 border-b"
-              style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border-strong)' }}
+              style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
             >
               <tr>
                 <th
                   scope="col"
-                  className="sticky-col px-3 py-2.5 text-left text-[10px] font-mono uppercase tracking-widest font-semibold min-w-[210px] border-r z-30"
-                  style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+                  className="sticky-col px-4 py-3 text-left text-xs font-mono uppercase tracking-wide font-bold min-w-[220px] border-r z-30"
+                  style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                 >
                   State / Entity
                 </th>
                 <th
                   scope="col"
-                  className="px-2.5 py-2.5 text-center text-[10px] font-mono uppercase tracking-widest font-semibold border-r whitespace-nowrap"
+                  className="px-3 py-3 text-right text-xs font-mono uppercase tracking-wide font-bold border-r whitespace-nowrap"
                   style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                 >
                   Total
@@ -313,16 +318,17 @@ export default function MatrixView({
                       scope="col"
                       key={c.i}
                       onClick={() => onViewConvOnMap(c.i)}
-                      className="px-2 pt-6 pb-2.5 align-bottom border-r cursor-pointer transition-colors"
+                      className="px-2 pt-5 pb-3 align-bottom border-r cursor-pointer transition-colors"
                       style={{
-                        borderColor: 'var(--border)',
+                        borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
                         backgroundColor: isColHover
-                          ? 'color-mix(in srgb, var(--text) 10%, var(--surface-muted))'
-                          : 'var(--surface-muted)',
+                          ? 'var(--surface-variant)'
+                          : 'var(--surface-low)',
+                        color: c.i === 3 ? 'var(--secondary)' : 'var(--text-muted)',
                       }}
                       title={`[${c.o}] ${c.n} (${c.ratified} parties) — click to map`}
                     >
-                      <div className="matrix-th text-[10px] font-mono uppercase tracking-wider font-medium mx-auto">
+                      <div className="matrix-th text-[11px] font-mono uppercase tracking-wide font-medium mx-auto">
                         {shortCode(c)}
                       </div>
                     </th>
@@ -337,32 +343,37 @@ export default function MatrixView({
                   <tr
                     key={e.idx}
                     style={{
-                      borderColor: 'var(--border)',
+                      borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
                       backgroundColor: isRowHover
-                        ? 'color-mix(in srgb, var(--text) 5%, var(--surface))'
+                        ? 'var(--surface-low)'
                         : 'var(--surface)',
                     }}
                   >
                     <td
                       onClick={() => onJumpEntity(e.idx)}
-                      className="sticky-col px-3 py-1.5 border-r whitespace-nowrap cursor-pointer"
+                      className="sticky-col px-4 py-2.5 border-r whitespace-nowrap cursor-pointer"
                       style={{
                         borderColor: 'var(--border)',
                         backgroundColor: isRowHover
-                          ? 'color-mix(in srgb, var(--text) 6%, var(--surface))'
+                          ? 'var(--surface-low)'
                           : 'var(--surface)',
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium hover:underline truncate max-w-[155px]">{e.name}</span>
-                        <span className="text-[10px] font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                        <span className="font-headline text-sm font-semibold hover:underline truncate max-w-[160px]">
+                          {e.name}
+                        </span>
+                        <span
+                          className="text-xs font-mono tabular-nums"
+                          style={{ color: e.rank <= 2 ? 'var(--secondary)' : 'var(--text-muted)' }}
+                        >
                           #{e.rank}
                         </span>
                       </div>
                     </td>
                     <td
-                      className="px-2.5 py-1.5 text-center font-mono tabular-nums border-r whitespace-nowrap"
-                      style={{ color: 'var(--text-muted)', borderColor: 'var(--border)' }}
+                      className="px-3 py-2.5 text-right font-mono font-bold tabular-nums border-r whitespace-nowrap"
+                      style={{ color: 'var(--primary)', borderColor: 'var(--border)' }}
                     >
                       {e.ratified}/{TOTAL_CONVS}
                     </td>
@@ -380,33 +391,33 @@ export default function MatrixView({
                           tabIndex={0}
                           onMouseEnter={() => setHoveredCell({ entityIdx: e.idx, convIdx: c.i })}
                           onFocus={() => setHoveredCell({ entityIdx: e.idx, convIdx: c.i })}
-                          className="px-1.5 py-1.5 text-center border-r cursor-crosshair"
+                          className="px-2 py-2 text-center border-r cursor-crosshair"
                           style={{
-                            borderColor: 'var(--border)',
+                            borderColor: 'color-mix(in oklab, var(--border) 50%, transparent)',
                             backgroundColor: isExactCell
-                              ? 'color-mix(in srgb, var(--text) 14%, var(--surface))'
+                              ? 'var(--surface-variant)'
                               : isColHover
-                                ? 'color-mix(in srgb, var(--text) 5%, var(--surface))'
+                                ? 'var(--surface-low)'
                                 : undefined,
                           }}
                           title={`${e.name} · ${c.n} — ${statusLabel} (${dateInfo})`}
                         >
                           {ch === 'x' ? (
                             <span
-                              className="inline-block w-3 h-3 align-middle"
-                              style={{ backgroundColor: 'var(--success)' }}
+                              className="inline-block w-3.5 h-3.5 rounded-sm align-middle"
+                              style={{ backgroundColor: 'var(--primary-container)' }}
                               aria-label="Active party"
                             />
                           ) : ch === 'd' ? (
                             <span
-                              className="inline-block w-3 h-3 align-middle"
-                              style={{ backgroundColor: 'var(--warning)' }}
+                              className="inline-block w-3.5 h-3.5 rounded-sm align-middle"
+                              style={{ backgroundColor: 'var(--accent)' }}
                               aria-label="Denounced"
                             />
                           ) : (
                             <span
-                              className="inline-block w-2 h-2 border align-middle opacity-35"
-                              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }}
+                              className="inline-block w-3.5 h-3.5 rounded-sm border align-middle"
+                              style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-low)' }}
                               aria-label="Non-party"
                             />
                           )}
@@ -420,7 +431,7 @@ export default function MatrixView({
                 <tr>
                   <td
                     colSpan={cols.length + 2}
-                    className="p-8 text-center text-xs font-mono"
+                    className="p-8 text-center text-sm font-mono"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     No states match this matrix filter.
@@ -433,9 +444,9 @@ export default function MatrixView({
 
         {/* Live Crosshair Inspection Readout Bar */}
         <div
-          className="px-3.5 py-2 border-t flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono"
+          className="px-4 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
           style={{
-            backgroundColor: 'var(--bg)',
+            backgroundColor: 'var(--surface-low)',
             borderColor: 'var(--border)',
             color: 'var(--text-muted)',
           }}
@@ -451,22 +462,22 @@ export default function MatrixView({
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 {activeInspection.st === 'x' ? (
-                  <span className="font-semibold" style={{ color: 'var(--success)' }}>
-                    ● ACTIVE PARTY
+                  <span className="font-bold" style={{ color: 'var(--primary)' }}>
+                    ● Active Party
                   </span>
                 ) : activeInspection.st === 'd' ? (
-                  <span className="font-semibold" style={{ color: 'var(--warning)' }}>
-                    ● DENOUNCED
+                  <span className="font-bold" style={{ color: 'var(--secondary)' }}>
+                    ● Denounced
                   </span>
                 ) : (
-                  <span>— NON-PARTY</span>
+                  <span>— Non-Party</span>
                 )}
                 <span>·</span>
                 <span>{activeInspection.dateStamp}</span>
               </div>
             </>
           ) : (
-            <span>HOVER OR FOCUS ANY CELL TO INSPECT INTERSECTION · CLICK A STATE OR TREATY HEADER TO DRILL IN</span>
+            <span>Hover or focus any cell to inspect intersection · Click a state or treaty header to drill in</span>
           )}
         </div>
       </div>

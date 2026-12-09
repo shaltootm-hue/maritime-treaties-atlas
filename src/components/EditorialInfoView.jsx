@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { META } from '../utils/maritimeStore';
 
 const INFO_TABS = [
   { id: 'about', label: 'About' },
@@ -16,7 +17,7 @@ const PAGE_META = {
   methodology: {
     kicker: 'PUBLIC RECORD · METHODOLOGY',
     title: 'Data Sources & Methodology',
-    metadataStrip: 'LAST UPDATED 9 DECEMBER 2026 · 201 ENTITIES · 64 INSTRUMENTS',
+    metadataStrip: `LAST UPDATED ${META.updated.toUpperCase()} · 201 ENTITIES · 64 INSTRUMENTS`,
   },
   legal: {
     kicker: 'PUBLIC RECORD · LEGAL NOTICE',
@@ -29,15 +30,15 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
   const current = PAGE_META[page] || PAGE_META.about;
 
   return (
-    <div className="max-w-[72ch] mx-auto py-4 sm:py-8 space-y-8">
+    <div className="max-w-[72ch] mx-auto py-4 sm:py-6 space-y-8">
       {/* Top Navigation & Sub-Navigation Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-wider">
+        <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-wide">
           <button
             type="button"
             onClick={onOpenAtlas}
             className="inline-flex items-center gap-1.5 cursor-pointer hover:underline underline-offset-4"
-            style={{ color: 'var(--text-muted)' }}
+            style={{ color: 'var(--primary)' }}
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to Atlas</span>
@@ -55,14 +56,14 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
           </button>
         </div>
 
-        {/* Hairline-Bordered Sub-Navigation Tab Strip */}
+        {/* Sub-Navigation Tab Strip */}
         <div
           role="tablist"
           aria-label="Institutional pages"
-          className="flex max-w-full overflow-x-auto no-scrollbar border"
-          style={{ borderColor: 'var(--border)' }}
+          className="inline-flex p-1 rounded-lg border gap-1"
+          style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
         >
-          {INFO_TABS.map((t, idx) => {
+          {INFO_TABS.map((t) => {
             const active = page === t.id;
             return (
               <button
@@ -71,13 +72,12 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 aria-selected={active}
                 key={t.id}
                 onClick={() => onSelectPage(t.id)}
-                className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
-                style={{
-                  borderLeft: idx > 0 ? '1px solid var(--border)' : 'none',
-                  ...(active
-                    ? { backgroundColor: 'var(--text)', color: 'var(--bg)', fontWeight: 600 }
-                    : { backgroundColor: 'var(--surface)', color: 'var(--text-muted)' }),
-                }}
+                className="px-3 py-1.5 rounded-md text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
+                style={
+                  active
+                    ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }
+                    : { color: 'var(--text-muted)' }
+                }
               >
                 {t.label}
               </button>
@@ -86,33 +86,30 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
         </div>
       </div>
 
-      {/* Archival Header */}
-      <header className="pb-6 border-b space-y-3" style={{ borderColor: 'var(--border)' }}>
+      {/* Header */}
+      <header className="pb-6 border-b space-y-2.5" style={{ borderColor: 'var(--border)' }}>
         <div
-          className="text-xs font-mono uppercase tracking-widest font-semibold"
-          style={{ color: 'var(--primary)' }}
+          className="text-xs font-mono uppercase tracking-wide"
+          style={{ color: 'var(--secondary)' }}
         >
           {current.kicker}
         </div>
-        <h1 className="serif-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold leading-[1.12] tracking-tight">
           {current.title}
         </h1>
         {current.metadataStrip && (
-          <div
-            className="text-xs font-mono uppercase tracking-wider pt-1"
-            style={{ color: 'var(--text-muted)' }}
-          >
+          <div className="text-xs font-mono uppercase tracking-wide pt-1" style={{ color: 'var(--text-muted)' }}>
             {current.metadataStrip}
           </div>
         )}
       </header>
 
       {/* Body Content */}
-      <article className="space-y-8 text-[15px] leading-[1.7]" style={{ color: 'var(--text)' }}>
+      <article className="space-y-8 text-base leading-[1.7]" style={{ color: 'var(--text)' }}>
         {page === 'about' && (
           <>
             <section className="space-y-3">
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Overview</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Overview</h2>
               <p>
                 The Maritime Treaties Atlas is an independent, open-access reference archive that maps, indexes, and
                 compares international maritime treaty participation across 201 states and entities.
@@ -120,7 +117,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Why This Archive Exists</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Why This Archive Exists</h2>
               <p>
                 International maritime law is governed by a complex web of conventions, protocols, and amendments
                 spanning the International Maritime Organization (IMO) and the United Nations. While official
@@ -133,7 +130,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Scope of Coverage</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Scope of Coverage</h2>
               <p>
                 The database currently tracks 64 core international instruments, including United Nations Law of the
                 Sea agreements (UNCLOS 1982, the 1994 Part XI Implementation Agreement, the 1995 UN Fish Stocks
@@ -144,15 +141,11 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section
-              className="p-5 sm:p-6 border space-y-2.5"
-              style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border)',
-                borderLeft: '2px solid var(--border-strong)',
-              }}
+              className="folio-card p-6 space-y-2.5"
+              style={{ borderLeft: '4px solid var(--primary)' }}
             >
-              <h2 className="serif-display text-lg sm:text-xl font-bold">Complete Independence</h2>
-              <p className="text-sm sm:text-[15px] leading-[1.7]">
+              <h2 className="font-headline text-lg sm:text-xl font-bold">Complete Independence</h2>
+              <p className="text-sm sm:text-base leading-[1.7]">
                 The Maritime Treaties Atlas is an independent personal research and engineering project. It is{' '}
                 <strong>not</strong> affiliated with, endorsed by, sponsored by, or officially connected to the
                 International Maritime Organization (IMO), the United Nations, DOALOS, or any national government,
@@ -165,7 +158,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
         {page === 'methodology' && (
           <>
             <section className="space-y-3">
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Primary Public Depositary Sources</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Primary Public Depositary Sources</h2>
               <p>
                 Every ratification, accession, and denunciation displayed in the Maritime Treaties Atlas is compiled
                 from publicly available treaty depositary records—specifically the IMO <em>Status of Conventions</em>{' '}
@@ -176,10 +169,10 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-4 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Status Classifications</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Status Classifications</h2>
               <dl className="space-y-4">
-                <div className="pl-4 border-l-2" style={{ borderColor: 'var(--success)' }}>
-                  <dt className="text-xs font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--success)' }}>
+                <div className="pl-4 border-l-2" style={{ borderColor: 'var(--primary)' }}>
+                  <dt className="text-xs font-mono uppercase tracking-wide font-bold" style={{ color: 'var(--primary)' }}>
                     Active Party
                   </dt>
                   <dd className="mt-1">
@@ -187,8 +180,8 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                     or succession, and the treaty is either in force or pending entry into force for that party.
                   </dd>
                 </div>
-                <div className="pl-4 border-l-2" style={{ borderColor: 'var(--warning)' }}>
-                  <dt className="text-xs font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--warning)' }}>
+                <div className="pl-4 border-l-2" style={{ borderColor: 'var(--secondary)' }}>
+                  <dt className="text-xs font-mono uppercase tracking-wide font-bold" style={{ color: 'var(--secondary)' }}>
                     Denounced
                   </dt>
                   <dd className="mt-1">
@@ -197,7 +190,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                   </dd>
                 </div>
                 <div className="pl-4 border-l-2" style={{ borderColor: 'var(--border)' }}>
-                  <dt className="text-xs font-mono uppercase tracking-wider font-semibold" style={{ color: 'var(--text-muted)' }}>
+                  <dt className="text-xs font-mono uppercase tracking-wide font-bold" style={{ color: 'var(--text-muted)' }}>
                     Non-Party
                   </dt>
                   <dd className="mt-1">
@@ -209,7 +202,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">
                 States, Territories &amp; Coverage Rankings
               </h2>
               <p>
@@ -221,21 +214,24 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Updates &amp; Corrections</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Updates &amp; Corrections</h2>
               <p>
-                The dataset was last audited and updated on <strong>9 December 2026</strong>. Because treaty statuses
+                The dataset was last audited and updated on <strong>{META.updated}</strong>. Because treaty statuses
                 change continuously, please verify critical standings directly against the official depositary.
               </p>
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">Suggested Citation</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Suggested Citation</h2>
               <p>
                 When referencing maps, tables, or exported datasets from this archive, please cite:
               </p>
               <p>
-                <code className="font-mono text-xs px-1.5 py-0.5 border" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated 9 December 2026.
+                <code
+                  className="font-mono text-xs px-2.5 py-1.5 rounded-lg border inline-block"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+                >
+                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated {META.updated}.
                 </code>
               </p>
             </section>
@@ -245,7 +241,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
         {page === 'legal' && (
           <>
             <section className="space-y-3">
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">
                 1. No Affiliation (Independent &amp; Unofficial)
               </h2>
               <p>
@@ -257,7 +253,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">
                 2. Informational Purpose Only (No Legal Advice)
               </h2>
               <p>
@@ -268,7 +264,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">3. Official Depositary Precedence</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">3. Official Depositary Precedence</h2>
               <p>
                 International treaty participation changes continuously through new ratifications, reservations,
                 declarations, and denunciations. The authoritative legal record always rests exclusively with the
@@ -279,20 +275,23 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">4. Open Data &amp; Attribution</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">4. Open Data &amp; Attribution</h2>
               <p>
                 Underlying treaty ratification facts are matters of public international record. You are welcome to
                 export CSV datasets and reference charts from this site for academic, journalistic, or professional
                 use with attribution (
-                <code className="font-mono text-xs px-1.5 py-0.5 border" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
-                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated 9 December 2026.
+                <code
+                  className="font-mono text-xs px-2 py-0.5 rounded border"
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+                >
+                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated {META.updated}.
                 </code>
                 ).
               </p>
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
-              <h2 className="serif-display text-xl sm:text-2xl font-bold">5. Privacy Notice</h2>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">5. Privacy Notice</h2>
               <p>
                 The Maritime Treaties Atlas does not require user accounts, does not sell personal data, and does not
                 use third-party advertising trackers. Standard, privacy-respecting web analytics may be used solely to

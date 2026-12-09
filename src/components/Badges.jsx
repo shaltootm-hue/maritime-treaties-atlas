@@ -4,10 +4,10 @@ export function AgencyBadge({ org }) {
   if (org === 'UN') {
     return (
       <span
-        className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-semibold shrink-0"
+        className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wide shrink-0"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--un-accent) 16%, transparent)',
-          color: 'var(--un-accent)',
+          backgroundColor: 'var(--surface-variant)',
+          color: 'var(--primary)',
         }}
       >
         UN
@@ -16,7 +16,7 @@ export function AgencyBadge({ org }) {
   }
   return (
     <span
-      className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium shrink-0"
+      className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-bold tracking-wide shrink-0"
       style={{
         backgroundColor: 'var(--surface-muted)',
         color: 'var(--text-muted)',
@@ -31,10 +31,10 @@ export function StatusBadge({ status, compact = false }) {
   if (status === 'x') {
     return compact ? (
       <span
-        className="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-semibold"
+        className="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-mono font-bold"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--success) 16%, transparent)',
-          color: 'var(--success)',
+          backgroundColor: 'var(--surface-variant)',
+          color: 'var(--primary)',
         }}
         title="Ratified / Acceded"
       >
@@ -42,10 +42,10 @@ export function StatusBadge({ status, compact = false }) {
       </span>
     ) : (
       <span
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--success) 16%, transparent)',
-          color: 'var(--success)',
+          backgroundColor: 'var(--surface-variant)',
+          color: 'var(--primary)',
         }}
       >
         ✓ Ratified
@@ -55,10 +55,10 @@ export function StatusBadge({ status, compact = false }) {
   if (status === 'd') {
     return compact ? (
       <span
-        className="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-semibold"
+        className="inline-flex items-center justify-center w-6 h-6 rounded text-xs font-mono font-bold"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--warning) 20%, transparent)',
-          color: 'var(--warning)',
+          backgroundColor: 'var(--accent-soft)',
+          color: 'var(--on-secondary-container)',
         }}
         title="Denounced"
       >
@@ -66,10 +66,10 @@ export function StatusBadge({ status, compact = false }) {
       </span>
     ) : (
       <span
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap"
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap"
         style={{
-          backgroundColor: 'color-mix(in srgb, var(--warning) 20%, transparent)',
-          color: 'var(--warning)',
+          backgroundColor: 'var(--accent-soft)',
+          color: 'var(--on-secondary-container)',
         }}
       >
         ✕ Denounced
@@ -78,7 +78,7 @@ export function StatusBadge({ status, compact = false }) {
   }
   return compact ? (
     <span
-      className="inline-flex items-center justify-center w-6 h-6 rounded text-xs opacity-40"
+      className="inline-flex items-center justify-center w-6 h-6 rounded text-xs opacity-45"
       style={{ color: 'var(--text-muted)' }}
       title="Not Party"
     >
@@ -86,7 +86,7 @@ export function StatusBadge({ status, compact = false }) {
     </span>
   ) : (
     <span
-      className="inline-flex items-center px-2 py-0.5 rounded-full text-xs whitespace-nowrap"
+      className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap"
       style={{
         backgroundColor: 'var(--surface-muted)',
         color: 'var(--text-muted)',

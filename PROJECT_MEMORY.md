@@ -22,18 +22,18 @@
 ---
 
 ## 3. Agreed Visual Identity & UX Decisions
-- **Brand Direction:** **Admiralty Chart & Buoy Vermilion** (*The Economist* × British Admiralty Nautical Charts) — sharp editorial hairlines (`rounded-xs` / square corners, `2px` broadsheet rules, hydrographic chart grid, London/IMO & New York/UN coordinate stamps). Avoid generic rounded SaaS cards or purple/neon tropes.
+- **Brand Direction:** **Pelagic Folio** — Tactile Folio hydrographic aesthetic with layered sea-mist surfaces, deep Pelagic Emerald authority, and warm Signal-Buoy Terracotta accents. Generous `16px` (`rounded-2xl`) card corners, `8px` (`rounded-lg`) controls, `9999px` pill badges, crisp `1px` tonal borders, and soft diffused ambient shadows (`0 8px 24px -6px rgba(0, 32, 24, 0.08)`).
 - **Color Tokens (`src/index.css`):**
-  - Day (Vellum — Default): Canvas `#F4F1EA`, Surface `#FAF8F3`, Ink/Masthead `#091B2A`, Buoy Vermilion accent `#C83E2B`, Chartroom Teal (Ratified) `#0E6B64`, Signal Ochre (Denounced) `#B4690E`, Ocean `#E5ECF0`.
-  - Dark (Night Bridge): Canvas `#07131E`, Surface `#0C1E2E`, Illuminated Buoy Red `#E0523D`, Teal `#22A89C`, Ochre `#E0912B`.
-- **Typography:** `Newsreader` (editorial serif for headlines, masthead, big stats), `Inter` (UI & tables), `JetBrains Mono` (coordinates, edition datelines, tabular numbers).
-- **First-Screen Layout:** **Concept B — Editorial Briefing + Live Atlas**
-  - Top Admiralty masthead (`#091B2A` with `3px` Buoy Vermilion bottom border) + edition dateline + navigation (`Atlas`, `States`, `Conventions`, `Compare`, `Matrix`, `Query & Stats`) + **Share** (Copy Deep Link) + **CSV** + Theme toggle.
-  - Editorial briefing hero with **Universal Instant Search** (searches all 201 states & 64 treaties simultaneously).
-  - **3-Column Broadsheet Insight Strip** (UNCLOS 1982: 172 parties; BBNJ High Seas 2023: 119 parties; CLC 1969: 80 denunciations) wired directly to the live map.
+  - Light (Sea-Mist — Default): Surface `#F7FAF8`, Paper Card `#FFFFFF`, Container Low `#F1F4F2`, Primary Pelagic Emerald `#004435` / `#135D4B`, Secondary/Accent Signal-Buoy Terracotta `#A23E18` / `#C85A32` (soft tint `#FFEDE8`), Ink `#181C1C`, Muted `#3F4945`, Outline Variant `#BFC9C3`.
+  - Dark: Surface `#101413`, Card `#181C1C`, Primary `#90D4BD`, Secondary `#FFB59C`, Accent Soft `#852A03`, Text `#E0E3E1`, Muted `#BFC9C3`, Outline Variant `#3F4945`.
+- **Typography:** `Space Grotesk` (display & headlines), `PT Sans` (body & UI labels), `Space Mono` (coordinates, treaty codes, tabular numbers).
+- **First-Screen Layout:** **Split-Screen Living Archive Hero + Core Instruments + Research Workflows**
+  - Top Archive Metadata Strip (`#004435` light / `#0B0F0E` dark with terracotta dot + London/New York coordinates) + sticky paper header (`h-16` desktop / `h-14` mobile with `[MT]` badge, 6 nav tabs, `Share`, `CSV`, Theme toggle, and mobile drawer).
+  - Hero with **Universal Lookup** (searches all 201 states & 64 treaties + quick-jump pills) paired with a live UNCLOS 1982 SVG chart preview and 4-metric corpus snapshot.
+  - **Core Legal Instruments** (3 cards: UNCLOS 1982, BBNJ High Seas Treaty, 60 IMO Conventions) and **Research Workflows** (4 interactive cards).
 - **Interactive Atlas UX (`?view=map`):**
   - Launches with **no state pre-selected** (`mapEntityIdx = null`) so the world map opens cleanly at **100% full width** (`lg:col-span-12`) with no highlighted country and the `Inspect a state...` toolbar selector showing its placeholder.
-  - The right-hand **State Inspector** (`lg:col-span-4`, sharp `1px` hairline borders, zero rounded corners, zero drop shadows) opens **on demand** when clicking a country/pin, picking a state in `Inspect a state...`, or opening an explicit deep link (`&state=<slug>`).
+  - The right-hand **State Inspector** (`lg:col-span-4`, `folio-card`) opens **on demand** when clicking a country/pin, picking a state in `Inspect a state...`, or opening an explicit deep link (`&state=<slug>`).
   - Dismissing the inspector via its top-right `×` button (`aria-label="Close state inspector"`), pressing `Escape`, or clicking empty ocean background resets selection to `null`, removes `&state=` from the URL, and restores the full-width map.
   - **Safeguard for `STATES` tab (`?view=states`):** Retains a valid fallback state (Norway) when opened without `&state=` so the dossier view never renders empty.
 - **Shareable Deep-Link URLs:** Synced via `URLSearchParams` (`?view=map|states|conventions|compare|matrix|analytics`, `&mode=convention|heatmap`, `&treaty=<slug>`, `&state=<slug>` omitted on `?view=map` when no state is selected, `&compare=...`).

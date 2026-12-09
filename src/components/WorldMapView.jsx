@@ -179,17 +179,17 @@ export default function WorldMapView({
   }
 
   function getFill(entityIdx) {
-    if (entityIdx < 0 || !ENTITIES[entityIdx]) return { fill: 'var(--surface-muted)', opacity: 0.65 };
+    if (entityIdx < 0 || !ENTITIES[entityIdx]) return { fill: 'var(--surface-high)', opacity: 0.7 };
     const ent = ENTITIES[entityIdx];
     if (mapMode === 'convention') {
       const ch = ent.s[mapConvIdx];
-      if (ch === 'x') return { fill: 'var(--success)', opacity: 0.85 };
-      if (ch === 'd') return { fill: 'var(--warning)', opacity: 0.92 };
-      return { fill: 'var(--surface-muted)', opacity: 1 };
+      if (ch === 'x') return { fill: 'var(--primary-container)', opacity: 0.88 };
+      if (ch === 'd') return { fill: 'var(--accent)', opacity: 0.92 };
+      return { fill: 'var(--surface-high)', opacity: 1 };
     }
     const st = getEntityDomainStats(ent, mapHeatmapCat);
     const p = st.pct;
-    if (p === 0) return { fill: 'var(--surface-muted)', opacity: 0.9 };
+    if (p === 0) return { fill: 'var(--surface-high)', opacity: 0.9 };
     if (p < 25) return { fill: 'var(--primary)', opacity: 0.25 };
     if (p < 50) return { fill: 'var(--primary)', opacity: 0.48 };
     if (p < 75) return { fill: 'var(--primary)', opacity: 0.72 };
@@ -227,7 +227,7 @@ export default function WorldMapView({
   }, [selectedEntity, inspFilter, inspSearch]);
 
   const strokeW = Math.max(0.25, 0.7 / transform.k);
-  const selStrokeW = Math.max(0.7, 1.8 / transform.k);
+  const selStrokeW = Math.max(0.9, 2.0 / transform.k);
   const pinR = Math.max(1.8, 3.6 / Math.sqrt(transform.k));
   const ringR = Math.max(2.8, 5.4 / Math.sqrt(transform.k));
 
@@ -236,29 +236,28 @@ export default function WorldMapView({
     : String(mapConvIdx);
 
   return (
-    <div className="space-y-2.5">
-      {/* Single Slim Consolidated Toolbar */}
+    <div className="space-y-3">
+      {/* Consolidated Map Controls Toolbar */}
       <div
         role="toolbar"
         aria-label="Atlas map controls"
-        className={`border px-2.5 py-2 flex flex-wrap lg:flex-nowrap items-center gap-2 ${
+        className={`folio-card px-3 py-2.5 flex flex-wrap lg:flex-nowrap items-center gap-2.5 ${
           animateEnter ? 'atlas-toolbar-enter' : ''
         }`}
-        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         {/* Mode Segmented Toggle */}
         <div
-          className="inline-flex border shrink-0"
-          style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+          className="inline-flex rounded-lg p-1 border shrink-0 gap-1"
+          style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
         >
           <button
             type="button"
             onClick={() => setMapMode('convention')}
             aria-pressed={mapMode === 'convention'}
-            className="px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+            className="px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
             style={
               mapMode === 'convention'
-                ? { backgroundColor: 'var(--surface)', color: 'var(--text)', fontWeight: 600 }
+                ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }
                 : { color: 'var(--text-muted)' }
             }
           >
@@ -268,16 +267,11 @@ export default function WorldMapView({
             type="button"
             onClick={() => setMapMode('heatmap')}
             aria-pressed={mapMode === 'heatmap'}
-            className="px-2.5 py-1 text-xs font-medium border-l transition-colors cursor-pointer whitespace-nowrap"
+            className="px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
             style={
               mapMode === 'heatmap'
-                ? {
-                    backgroundColor: 'var(--surface)',
-                    color: 'var(--text)',
-                    fontWeight: 600,
-                    borderColor: 'var(--border)',
-                  }
-                : { color: 'var(--text-muted)', borderColor: 'var(--border)' }
+                ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }
+                : { color: 'var(--text-muted)' }
             }
           >
             Coverage Heatmap
@@ -293,7 +287,7 @@ export default function WorldMapView({
               const raw = e.target.value.replace(/^featured:/, '');
               setMapConvIdx(Number(raw));
             }}
-            className="flex-1 min-w-[200px] px-2.5 py-1 text-xs sm:text-[13px] font-medium border"
+            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -327,7 +321,7 @@ export default function WorldMapView({
             aria-label="Select coverage domain"
             value={mapHeatmapCat}
             onChange={(e) => setMapHeatmapCat(e.target.value)}
-            className="flex-1 min-w-[200px] px-2.5 py-1 text-xs sm:text-[13px] font-medium border"
+            className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border"
             style={{
               backgroundColor: 'var(--bg)',
               borderColor: 'var(--border)',
@@ -354,7 +348,7 @@ export default function WorldMapView({
               setTransform(clamp(r.k, r.tx, r.ty));
             }
           }}
-          className="w-36 sm:w-40 px-2 py-1 text-xs border shrink-0"
+          className="w-36 sm:w-40 px-2.5 py-1.5 rounded-lg text-xs border shrink-0"
           style={{
             backgroundColor: 'var(--bg)',
             borderColor: 'var(--border)',
@@ -381,7 +375,7 @@ export default function WorldMapView({
             if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
             else setMapEntityIdx(null);
           }}
-          className="w-40 sm:w-44 px-2 py-1 text-xs border shrink-0"
+          className="w-40 sm:w-44 px-2.5 py-1.5 rounded-lg text-xs border shrink-0"
           style={{
             backgroundColor: 'var(--bg)',
             borderColor: 'var(--border)',
@@ -398,7 +392,7 @@ export default function WorldMapView({
 
         {/* Flag & Island Pins Toggle */}
         <label
-          className="inline-flex items-center gap-1.5 px-2 py-1 text-xs border cursor-pointer select-none whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer select-none whitespace-nowrap shrink-0"
           style={{
             borderColor: 'var(--border)',
             backgroundColor: 'var(--bg)',
@@ -418,15 +412,14 @@ export default function WorldMapView({
 
       {/* Map + Inspector Grid — Sized to occupy >= 80% of desktop viewport height above the fold */}
       <div
-        className={`grid grid-cols-1 lg:grid-cols-12 gap-3 lg:h-[calc(100dvh-146px)] lg:min-h-[640px] ${
+        className={`grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100dvh-160px)] lg:min-h-[620px] ${
           animateEnter ? 'atlas-canvas-enter' : ''
         }`}
       >
         <div
           className={`${
             selectedEntity ? 'lg:col-span-8' : 'lg:col-span-12'
-          } border overflow-hidden flex flex-col lg:h-full`}
-          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          } folio-card overflow-hidden flex flex-col lg:h-full`}
         >
           {/* SVG Canvas */}
           <div
@@ -462,7 +455,7 @@ export default function WorldMapView({
                 <path
                   d={mapData.sphere}
                   fill="var(--ocean-fill)"
-                  fillOpacity="0.72"
+                  fillOpacity="0.8"
                   stroke="var(--ocean-stroke)"
                   strokeWidth={1 / transform.k}
                 />
@@ -470,7 +463,7 @@ export default function WorldMapView({
                   d={mapData.graticule}
                   fill="none"
                   stroke="var(--ocean-stroke)"
-                  strokeOpacity="0.7"
+                  strokeOpacity="0.65"
                   strokeWidth={0.55 / transform.k}
                   strokeDasharray="2,2"
                 />
@@ -485,7 +478,7 @@ export default function WorldMapView({
                         className={p.i >= 0 ? 'country-path' : 'country-path unmatched'}
                         fill={fill}
                         fillOpacity={opacity}
-                        stroke={isSel ? 'var(--text)' : 'var(--bg)'}
+                        stroke={isSel ? 'var(--accent)' : 'var(--bg)'}
                         strokeWidth={isSel ? selStrokeW : strokeW}
                         onMouseEnter={p.i >= 0 ? (e) => showTip(e, p.i, false) : undefined}
                         onMouseMove={p.i >= 0 ? (e) => showTip(e, p.i, false) : undefined}
@@ -526,7 +519,7 @@ export default function WorldMapView({
                             cy={pin.y}
                             r={isSel ? ringR * 1.35 : ringR}
                             fill="var(--bg)"
-                            fillOpacity="0.8"
+                            fillOpacity="0.85"
                           />
                           <circle
                             cx={pin.x}
@@ -535,10 +528,10 @@ export default function WorldMapView({
                             className="pin-dot"
                             fill={fill}
                             fillOpacity={Math.max(0.88, opacity)}
-                            stroke={isSel ? 'var(--text)' : 'var(--bg)'}
+                            stroke={isSel ? 'var(--accent)' : 'var(--bg)'}
                             strokeWidth={
                               isSel
-                                ? Math.max(0.8, 1.4 / Math.sqrt(transform.k))
+                                ? Math.max(0.9, 1.6 / Math.sqrt(transform.k))
                                 : Math.max(0.4, 0.8 / Math.sqrt(transform.k))
                             }
                           />
@@ -557,22 +550,22 @@ export default function WorldMapView({
               const domSt = getEntityDomainStats(ent, mapHeatmapCat);
               return (
                 <div
-                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2 border text-xs"
+                  className="pointer-events-none absolute z-30 max-w-[240px] px-3 py-2.5 rounded-xl border text-xs"
                   style={{
                     left: tooltip.x,
                     top: tooltip.y,
                     backgroundColor: 'var(--surface)',
-                    borderColor: 'var(--border-strong)',
+                    borderColor: 'var(--border)',
+                    boxShadow: 'var(--card-shadow)',
                   }}
                 >
-                  <div className="font-semibold flex items-center gap-1.5">
+                  <div className="font-headline font-semibold text-sm flex items-center gap-1.5">
                     <span>{ent.name}</span>
                     {tooltip.isPin && (
                       <span
-                        className="px-1 text-[10px] font-mono uppercase border"
+                        className="px-1.5 py-0.5 rounded-full text-[10px] font-mono uppercase"
                         style={{
-                          backgroundColor: 'var(--surface-muted)',
-                          borderColor: 'var(--border)',
+                          backgroundColor: 'var(--surface-low)',
                           color: 'var(--text-muted)',
                         }}
                       >
@@ -584,27 +577,27 @@ export default function WorldMapView({
                     <>
                       <div className="mt-1">
                         {ch === 'x' ? (
-                          <span className="font-semibold" style={{ color: 'var(--success)' }}>
+                          <span className="font-bold" style={{ color: 'var(--primary)' }}>
                             ✓ Ratified / Acceded
                           </span>
                         ) : ch === 'd' ? (
-                          <span className="font-semibold" style={{ color: 'var(--warning)' }}>
+                          <span className="font-bold" style={{ color: 'var(--secondary)' }}>
                             ✕ Denounced
                           </span>
                         ) : (
                           <span style={{ color: 'var(--text-muted)' }}>Not Party</span>
                         )}
                       </div>
-                      <div className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
                         {ent.ratified}/{TOTAL_CONVS} total (UN: {ent.unRat}/4 · IMO: {ent.imoRat}/60)
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="mt-1 font-semibold tabular-nums" style={{ color: 'var(--primary)' }}>
+                      <div className="mt-1 font-bold tabular-nums" style={{ color: 'var(--primary)' }}>
                         {domSt.rat} / {domSt.total} ratified ({domSt.pct.toFixed(0)}%)
                       </div>
-                      <div className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-muted)' }}>
                         {mapHeatmapCat === 'ALL' ? `Global Rank #${ent.rank}` : mapHeatmapCat}
                       </div>
                     </>
@@ -615,35 +608,50 @@ export default function WorldMapView({
 
             {/* Legend (Bottom-Left) */}
             <div
-              className="absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1.5 border text-xs flex flex-wrap items-center gap-x-3 gap-y-1"
+              className="absolute bottom-3 left-3 z-20 px-3 py-1.5 rounded-lg border text-xs flex flex-wrap items-center gap-x-3.5 gap-y-1"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+                backgroundColor: 'color-mix(in oklab, var(--surface) 94%, transparent)',
                 borderColor: 'var(--border)',
               }}
             >
               {mapMode === 'convention' ? (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--success)' }} />
+                    <span
+                      className="w-3 h-3 rounded-sm inline-block"
+                      style={{ backgroundColor: 'var(--primary-container)' }}
+                    />
                     Ratified
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 inline-block" style={{ backgroundColor: 'var(--warning)' }} />
+                    <span
+                      className="w-3 h-3 rounded-sm inline-block"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                    />
                     Denounced
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span
-                      className="w-2.5 h-2.5 border inline-block"
-                      style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+                      className="w-3 h-3 rounded-sm border inline-block"
+                      style={{ backgroundColor: 'var(--surface-high)', borderColor: 'var(--border)' }}
                     />
                     Not Party
                   </span>
+                  {selectedEntity && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="w-3 h-3 rounded-sm border-2 inline-block"
+                        style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--primary-container)' }}
+                      />
+                      Selected: {selectedEntity.name}
+                    </span>
+                  )}
                 </>
               ) : (
                 <>
                   <span style={{ color: 'var(--text-muted)' }}>Coverage:</span>
                   {[
-                    ['0%', 'var(--surface-muted)', 1],
+                    ['0%', 'var(--surface-high)', 1],
                     ['1–24%', 'var(--primary)', 0.25],
                     ['25–49%', 'var(--primary)', 0.48],
                     ['50–74%', 'var(--primary)', 0.72],
@@ -651,7 +659,7 @@ export default function WorldMapView({
                   ].map(([lbl, col, op]) => (
                     <span key={lbl} className="inline-flex items-center gap-1">
                       <span
-                        className="w-2.5 h-2.5 inline-block"
+                        className="w-2.5 h-2.5 rounded-sm inline-block"
                         style={{ backgroundColor: col, opacity: op }}
                       />
                       {lbl}
@@ -663,10 +671,10 @@ export default function WorldMapView({
 
             {/* Floating Zoom Controls (Bottom-Right) */}
             <div
-              className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center border text-xs font-mono"
+              className="absolute bottom-3 right-3 z-20 inline-flex items-center rounded-lg border overflow-hidden text-xs font-mono"
               style={{
                 borderColor: 'var(--border)',
-                backgroundColor: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+                backgroundColor: 'color-mix(in oklab, var(--surface) 95%, transparent)',
               }}
             >
               <button
@@ -705,39 +713,39 @@ export default function WorldMapView({
 
           {/* Bottom Summary Bar */}
           <div
-            className="px-3.5 py-2 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shrink-0"
-            style={{ borderColor: 'var(--border)' }}
+            className="px-4 py-2.5 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shrink-0"
+            style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
           >
             {mapMode === 'convention' ? (
               <>
                 <div className="flex items-center gap-2 min-w-0">
                   <AgencyBadge org={currentConv.o} />
-                  <span className="font-medium truncate">{currentConv.n}</span>
-                  <span className="font-semibold shrink-0 tabular-nums" style={{ color: 'var(--success)' }}>
+                  <span className="font-headline font-semibold text-sm truncate">{currentConv.n}</span>
+                  <span className="font-mono font-bold shrink-0 tabular-nums" style={{ color: 'var(--primary)' }}>
                     {currentConv.ratified} ({currentConv.pct.toFixed(0)}%)
                   </span>
                   {currentConv.denounced > 0 && (
-                    <span className="font-semibold shrink-0 tabular-nums" style={{ color: 'var(--warning)' }}>
+                    <span className="font-mono font-bold shrink-0 tabular-nums" style={{ color: 'var(--secondary)' }}>
                       · {currentConv.denounced} den.
                     </span>
                   )}
                 </div>
                 <div
-                  className="w-full sm:w-44 h-2 overflow-hidden flex shrink-0"
-                  style={{ backgroundColor: 'var(--surface-muted)' }}
+                  className="w-full sm:w-44 h-2 rounded-full overflow-hidden flex shrink-0"
+                  style={{ backgroundColor: 'var(--surface-high)' }}
                 >
                   <div
                     className="h-full"
                     style={{
                       width: `${(currentConv.ratified / ENTITIES.length) * 100}%`,
-                      backgroundColor: 'var(--success)',
+                      backgroundColor: 'var(--primary-container)',
                     }}
                   />
                   <div
                     className="h-full"
                     style={{
                       width: `${(currentConv.denounced / ENTITIES.length) * 100}%`,
-                      backgroundColor: 'var(--warning)',
+                      backgroundColor: 'var(--accent)',
                     }}
                   />
                 </div>
@@ -750,7 +758,9 @@ export default function WorldMapView({
                     {mapHeatmapCat === 'ALL' ? `All ${TOTAL_CONVS} Instruments` : mapHeatmapCat}
                   </strong>
                 </div>
-                <div style={{ color: 'var(--text-muted)' }}>Pinch to zoom · Drag to pan · Click any country</div>
+                <div className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  Pinch to zoom · Drag to pan · Click any country
+                </div>
               </>
             )}
           </div>
@@ -761,26 +771,24 @@ export default function WorldMapView({
           <aside
             ref={inspectorRef}
             aria-label="State inspection panel"
-            className="lg:col-span-4 border overflow-hidden flex flex-col lg:h-full atlas-inspector-enter"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+            className="lg:col-span-4 folio-card overflow-hidden flex flex-col lg:h-full atlas-inspector-enter"
           >
-            <div className="p-3.5 border-b space-y-2.5 shrink-0" style={{ borderColor: 'var(--border)' }}>
+            <div className="p-4 border-b space-y-3 shrink-0" style={{ borderColor: 'var(--border)' }}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <h1 className="text-base font-semibold truncate">{selectedEntity.name}</h1>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="font-headline text-xl font-semibold truncate">{selectedEntity.name}</h1>
                     <span
-                      className="px-1.5 py-0.5 text-xs font-mono font-semibold border"
+                      className="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums"
                       style={{
-                        backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-                        borderColor: 'color-mix(in srgb, var(--primary) 30%, transparent)',
-                        color: 'var(--primary)',
+                        backgroundColor: 'var(--accent-soft)',
+                        color: 'var(--on-secondary-container)',
                       }}
                     >
                       #{selectedEntity.rank}
                     </span>
                   </div>
-                  <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  <div className="text-xs mt-0.5 tabular-nums" style={{ color: 'var(--text-muted)' }}>
                     <strong style={{ color: 'var(--text)' }}>
                       {selectedEntity.ratified}/{TOTAL_CONVS}
                     </strong>{' '}
@@ -791,8 +799,12 @@ export default function WorldMapView({
                   <button
                     type="button"
                     onClick={() => onOpenFullState(selectedEntity.idx)}
-                    className="px-2.5 py-1 text-xs font-mono border shrink-0 cursor-pointer hover:opacity-80"
-                    style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-colors hover:opacity-85"
+                    style={{
+                      backgroundColor: 'var(--surface-low)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--primary)',
+                    }}
                   >
                     Full Profile →
                   </button>
@@ -801,9 +813,9 @@ export default function WorldMapView({
                     onClick={() => setMapEntityIdx(null)}
                     aria-label="Close state inspector"
                     title="Close state inspector (Esc)"
-                    className="w-8 h-8 lg:w-7 lg:h-7 inline-flex items-center justify-center text-sm font-mono border shrink-0 cursor-pointer transition-colors hover:opacity-80"
+                    className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-sm font-mono border shrink-0 cursor-pointer transition-colors hover:opacity-80"
                     style={{
-                      backgroundColor: 'var(--bg)',
+                      backgroundColor: 'var(--surface-low)',
                       borderColor: 'var(--border)',
                       color: 'var(--text)',
                     }}
@@ -815,36 +827,36 @@ export default function WorldMapView({
 
               {mapMode === 'convention' && (
                 <div
-                  className="p-2.5 border flex items-center justify-between gap-2"
-                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+                  className="p-3 rounded-xl border flex items-center justify-between gap-2"
+                  style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
                 >
                   <div className="min-w-0">
-                    <div className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                    <div className="text-[11px] font-mono flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
                       <AgencyBadge org={currentConv.o} />
                       <span>Mapped Treaty</span>
                     </div>
-                    <div className="text-xs font-medium truncate mt-0.5">{currentConv.n}</div>
+                    <div className="font-headline text-sm font-semibold truncate mt-0.5">{currentConv.n}</div>
                   </div>
                   <StatusBadge status={selectedEntity.s[mapConvIdx]} />
                 </div>
               )}
 
-              <div className="space-y-1.5">
+              <div className="space-y-2 pt-1">
                 {catStats.map((cs) => (
                   <div key={cs.cat} className="flex items-center gap-2 text-xs">
                     <span className="w-28 truncate" style={{ color: 'var(--text-muted)' }} title={cs.cat}>
                       {cs.cat}
                     </span>
                     <div
-                      className="flex-1 h-1.5 overflow-hidden"
-                      style={{ backgroundColor: 'var(--surface-muted)' }}
+                      className="flex-1 h-2 rounded-full overflow-hidden"
+                      style={{ backgroundColor: 'var(--surface-high)' }}
                     >
                       <div
-                        className="h-full"
+                        className="h-full rounded-full"
                         style={{ width: `${cs.pct}%`, backgroundColor: CAT_COLORS[cs.cat] }}
                       />
                     </div>
-                    <span className="w-9 text-right font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                    <span className="w-10 text-right font-mono tabular-nums" style={{ color: 'var(--text)' }}>
                       {cs.rat}/{cs.total}
                     </span>
                   </div>
@@ -852,25 +864,27 @@ export default function WorldMapView({
               </div>
             </div>
 
-            <div className="p-2.5 border-b space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
-              <div className="flex items-center border" style={{ borderColor: 'var(--border)' }}>
+            <div className="p-3 border-b space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
+              <div
+                className="grid grid-cols-4 gap-1 p-1 rounded-lg border"
+                style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
+              >
                 {[
                   ['ALL', 'All'],
                   ['x', `✓ ${selectedEntity.ratified}`],
                   ['d', `d ${selectedEntity.denounced}`],
                   ['.', `· ${selectedEntity.notParty}`],
-                ].map(([val, lbl], i) => (
+                ].map(([val, lbl]) => (
                   <button
                     type="button"
                     key={val}
                     onClick={() => setInspFilter(val)}
-                    className="flex-1 px-2 py-1 text-xs font-mono font-medium cursor-pointer transition-colors"
-                    style={{
-                      borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
-                      ...(inspFilter === val
-                        ? { backgroundColor: 'var(--text)', color: 'var(--bg)' }
-                        : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }),
-                    }}
+                    className="py-1.5 rounded-md text-xs font-mono font-bold cursor-pointer transition-colors tabular-nums"
+                    style={
+                      inspFilter === val
+                        ? { backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }
+                        : { color: 'var(--text-muted)' }
+                    }
                   >
                     {lbl}
                   </button>
@@ -882,12 +896,12 @@ export default function WorldMapView({
                 value={inspSearch}
                 onChange={(e) => setInspSearch(e.target.value)}
                 placeholder="Filter treaties (click to map)..."
-                className="w-full px-2.5 py-1.5 text-xs border"
+                className="w-full px-3 py-1.5 rounded-lg text-xs border"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               />
             </div>
 
-            <div className="flex-1 min-h-[240px] max-h-[420px] lg:min-h-0 lg:max-h-none overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex-1 min-h-[240px] max-h-[420px] lg:min-h-0 lg:max-h-none overflow-y-auto p-2.5 space-y-1.5">
               {inspConvs.map((c) => {
                 const ch = selectedEntity.s[c.i];
                 const isMapped = mapMode === 'convention' && mapConvIdx === c.i;
@@ -899,29 +913,33 @@ export default function WorldMapView({
                       setMapMode('convention');
                       setMapConvIdx(c.i);
                     }}
-                    className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
                     style={
                       isMapped
                         ? {
-                            backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-                            color: 'var(--primary)',
-                            fontWeight: 600,
-                            borderColor: 'var(--border)',
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'color-mix(in oklab, var(--accent) 45%, transparent)',
+                            color: 'var(--on-secondary-container)',
+                            fontWeight: 700,
                           }
-                        : { borderColor: 'var(--border)' }
+                        : {
+                            backgroundColor: 'var(--surface-low)',
+                            borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
+                            color: 'var(--text)',
+                          }
                     }
                   >
-                    <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="flex items-center gap-2 min-w-0">
                       <AgencyBadge org={c.o} />
                       <span className="truncate">{c.n}</span>
                     </span>
-                    <span className="shrink-0 w-5 text-center font-semibold">
+                    <span className="shrink-0 w-5 text-center font-mono font-bold">
                       {ch === 'x' ? (
-                        <span style={{ color: 'var(--success)' }}>✓</span>
+                        <span style={{ color: isMapped ? 'var(--on-secondary-container)' : 'var(--primary)' }}>✓</span>
                       ) : ch === 'd' ? (
-                        <span style={{ color: 'var(--warning)' }}>d</span>
+                        <span style={{ color: 'var(--secondary)' }}>d</span>
                       ) : (
-                        <span className="opacity-35">·</span>
+                        <span className="opacity-40">·</span>
                       )}
                     </span>
                   </button>

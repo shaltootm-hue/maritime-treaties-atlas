@@ -9,6 +9,7 @@ import {
   downloadCSV,
   getTreatyMetadata,
 } from '../utils/maritimeStore';
+import { AgencyBadge } from './Badges';
 
 export default function CompareView({
   compareIds,
@@ -79,7 +80,6 @@ export default function CompareView({
     const num = Number(nextIdx);
     const next = [...compareIds];
     next[slotIndex] = num;
-    // Deduplicate while preserving order
     setCompareIds([...new Set(next)]);
   }
 
@@ -100,18 +100,18 @@ export default function CompareView({
   }
 
   return (
-    <div className="space-y-8 py-2">
-      {/* Archival Header */}
+    <div className="space-y-6">
+      {/* Header */}
       <header className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-2 min-w-0">
+          <div className="space-y-1.5 min-w-0">
             <div
-              className="text-xs font-mono uppercase tracking-widest font-semibold"
-              style={{ color: 'var(--primary)' }}
+              className="text-xs font-mono uppercase tracking-wide"
+              style={{ color: 'var(--secondary)' }}
             >
-              STATE COMPARISON · SIDE-BY-SIDE TREATY LEDGER
+              State Comparison · Side-by-Side Treaty Ledger
             </div>
-            <h1 className="serif-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[48px] font-bold leading-[1.1] tracking-tight">
               Compare States
             </h1>
           </div>
@@ -121,17 +121,17 @@ export default function CompareView({
               <button
                 type="button"
                 onClick={onCopyDeepLink}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
                 style={{
                   backgroundColor: 'var(--surface)',
                   borderColor: copiedLink ? 'var(--success)' : 'var(--border)',
-                  color: 'var(--text)',
+                  color: copiedLink ? 'var(--success)' : 'var(--primary)',
                 }}
               >
                 {copiedLink ? (
-                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                 ) : (
-                  <Link2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>{copiedLink ? 'Copied' : 'Share'}</span>
               </button>
@@ -139,27 +139,24 @@ export default function CompareView({
             <button
               type="button"
               onClick={exportCSV}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono uppercase tracking-wider border cursor-pointer hover:opacity-85"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
               style={{
                 backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text)',
+                borderColor: 'var(--border)',
+                color: 'var(--primary)',
               }}
             >
-              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Export CSV</span>
             </button>
           </div>
         </div>
 
-        {/* Hairline-Bordered State Selector Strip */}
-        <div
-          className="border p-3.5 space-y-3"
-          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-2.5 border-b" style={{ borderColor: 'var(--border)' }}>
+        {/* Selected States & Presets Card */}
+        <div className="folio-card p-4 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <span
-              className="text-[10px] font-mono uppercase tracking-widest font-semibold"
+              className="text-xs font-mono uppercase tracking-wide tabular-nums"
               style={{ color: 'var(--text-muted)' }}
             >
               Selected States ({selected.length}/5) · Presets
@@ -175,11 +172,11 @@ export default function CompareView({
                       .filter((x) => x !== undefined);
                     setCompareIds(ids);
                   }}
-                  className="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider border cursor-pointer transition-colors hover:bg-[var(--surface-muted)]"
+                  className="px-3 py-1 rounded-lg text-xs font-mono border cursor-pointer transition-colors hover:border-[var(--primary)]"
                   style={{
-                    backgroundColor: 'var(--bg)',
+                    backgroundColor: 'var(--surface-low)',
                     borderColor: 'var(--border)',
-                    color: 'var(--text)',
+                    color: 'var(--primary)',
                   }}
                 >
                   {p.label}
@@ -192,14 +189,14 @@ export default function CompareView({
             {selected.map((e, slotIdx) => (
               <div
                 key={e.idx}
-                className="inline-flex items-center border min-w-0 max-w-full"
-                style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border-strong)' }}
+                className="inline-flex items-center rounded-lg border min-w-0 max-w-full overflow-hidden"
+                style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
               >
                 <select
                   aria-label={`Swap state ${slotIdx + 1}`}
                   value={e.idx}
                   onChange={(ev) => handleSwapState(slotIdx, ev.target.value)}
-                  className="px-2.5 py-1.5 text-xs font-medium min-w-0 max-w-[190px] bg-transparent cursor-pointer"
+                  className="px-3 py-2 text-sm font-medium min-w-0 max-w-[190px] bg-transparent cursor-pointer"
                   style={{ color: 'var(--text)' }}
                 >
                   {sortedEntitiesAlpha
@@ -213,12 +210,12 @@ export default function CompareView({
                 <button
                   type="button"
                   onClick={() => setCompareIds(compareIds.filter((x) => x !== e.idx))}
-                  className="px-2 py-1.5 border-l cursor-pointer hover:bg-[var(--surface-muted)]"
+                  className="px-2.5 py-2 border-l cursor-pointer hover:opacity-75"
                   style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
                   aria-label={`Remove ${e.name}`}
                   title={`Remove ${e.name}`}
                 >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -230,7 +227,7 @@ export default function CompareView({
                 onChange={(ev) => {
                   if (ev.target.value !== '') setCompareIds([...compareIds, Number(ev.target.value)]);
                 }}
-                className="w-full sm:w-52 min-w-0 px-2.5 py-1.5 text-xs font-mono border"
+                className="w-full sm:w-52 min-w-0 px-3 py-2 rounded-lg text-sm border"
                 style={{
                   backgroundColor: 'var(--bg)',
                   borderColor: 'var(--border)',
@@ -250,35 +247,25 @@ export default function CompareView({
           </div>
         </div>
 
-        {/* 2px-Top-Bordered, 1px-Divided Comparison Summary Strip */}
+        {/* Comparison Metrics Cards */}
         {selected.length > 0 && (
-          <div
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
-              borderTop: '2px solid var(--border-strong)',
-            }}
-          >
-            {selected.map((e, idx) => (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            {selected.map((e) => (
               <button
                 type="button"
                 key={e.idx}
                 onClick={() => onJumpEntity && onJumpEntity(e.idx)}
-                className={`text-left p-4 cursor-pointer transition-colors hover:bg-[var(--surface-muted)]/60 ${
-                  idx > 0 ? 'border-l' : ''
-                } ${idx >= 2 ? 'border-t md:border-t-0' : ''}`}
-                style={{ borderColor: 'var(--border)' }}
+                className="folio-card text-left p-4 flex flex-col gap-1 cursor-pointer transition-colors hover:border-[var(--primary)]"
                 title={`Open ${e.name} full dossier`}
               >
-                <div
-                  className="text-[10px] font-mono uppercase tracking-wider truncate"
+                <span
+                  className="text-xs font-mono uppercase truncate tabular-nums"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   #{e.rank} · {e.name}
-                </div>
-                <div className="mt-1.5 flex items-baseline gap-1.5">
-                  <span className="serif-display text-2xl font-bold tabular-nums">
+                </span>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-headline text-xl sm:text-2xl font-semibold tabular-nums">
                     {e.ratified}/{TOTAL_CONVS}
                   </span>
                   <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
@@ -289,37 +276,40 @@ export default function CompareView({
             ))}
 
             <div
-              className="p-4 border-t lg:border-t-0 lg:border-l"
-              style={{ borderColor: 'var(--border)' }}
+              className="rounded-2xl border p-4 flex flex-col gap-1"
+              style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
             >
-              <div className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                Shared Ratifications
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-1.5">
-                <span className="serif-display text-2xl font-bold tabular-nums" style={{ color: 'var(--success)' }}>
+              <span className="text-xs font-mono uppercase" style={{ color: 'var(--primary)' }}>
+                Shared
+              </span>
+              <div className="flex items-baseline gap-1.5">
+                <span
+                  className="font-headline text-xl sm:text-2xl font-semibold tabular-nums"
+                  style={{ color: 'var(--primary)' }}
+                >
                   {comparisonMetrics.shared}
                 </span>
-                <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   unanimous
                 </span>
               </div>
             </div>
 
             <div
-              className="p-4 border-t border-l lg:border-t-0"
-              style={{ borderColor: 'var(--border)' }}
+              className="rounded-2xl border p-4 flex flex-col gap-1"
+              style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
             >
-              <div className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-xs font-mono uppercase" style={{ color: 'var(--secondary)' }}>
                 Divergences
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-1.5">
+              </span>
+              <div className="flex items-baseline gap-1.5">
                 <span
-                  className="serif-display text-2xl font-bold tabular-nums"
-                  style={{ color: comparisonMetrics.divergent > 0 ? 'var(--warning)' : 'var(--text)' }}
+                  className="font-headline text-xl sm:text-2xl font-semibold tabular-nums"
+                  style={{ color: comparisonMetrics.divergent > 0 ? 'var(--secondary)' : 'var(--text)' }}
                 >
                   {comparisonMetrics.divergent}
                 </span>
-                <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   treaties
                 </span>
               </div>
@@ -330,34 +320,38 @@ export default function CompareView({
 
       {/* Aligned Comparison Ledger */}
       <section aria-label="Aligned treaty comparison ledger" className="space-y-4">
-        {/* Sticky Segmented Filter Bar */}
+        {/* Filter Bar */}
         <div
-          className="sticky top-[78px] z-20 border px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-          style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+          className="sticky top-16 z-20 rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
         >
-          <div
-            className="flex max-w-full overflow-x-auto no-scrollbar border"
-            style={{ borderColor: 'var(--border)' }}
-          >
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               ['ALL', `All (${TOTAL_CONVS})`],
               ['SHARED', `Shared (${comparisonMetrics.shared})`],
               ['DIVERGENT', `Divergent (${comparisonMetrics.divergent})`],
               ['DENOUNCED', `Denounced (${comparisonMetrics.denouncedAny})`],
-            ].map(([val, lbl], i) => {
+            ].map(([val, lbl]) => {
               const active = filterMode === val;
               return (
                 <button
                   type="button"
                   key={val}
                   onClick={() => setFilterMode(val)}
-                  className="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider whitespace-nowrap cursor-pointer transition-colors"
-                  style={{
-                    borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
-                    ...(active
-                      ? { backgroundColor: 'var(--text)', color: 'var(--bg)', fontWeight: 600 }
-                      : { backgroundColor: 'var(--surface)', color: 'var(--text-muted)' }),
-                  }}
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors tabular-nums border"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: 'var(--primary)',
+                          color: 'var(--primary-fg)',
+                          borderColor: 'var(--primary)',
+                        }
+                      : {
+                          backgroundColor: 'var(--surface)',
+                          color: 'var(--text-muted)',
+                          borderColor: 'var(--border)',
+                        }
+                  }
                 >
                   {lbl}
                 </button>
@@ -365,9 +359,12 @@ export default function CompareView({
             })}
           </div>
 
-          <div className="relative sm:w-64">
+          <div
+            className="flex items-center gap-2 sm:w-72 px-3 py-1.5 rounded-lg border"
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
             <Search
-              className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 shrink-0"
               style={{ color: 'var(--text-muted)' }}
               aria-hidden="true"
             />
@@ -377,171 +374,151 @@ export default function CompareView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter treaties by keyword..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs border"
-              style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border)',
-                color: 'var(--text)',
-              }}
+              className="w-full border-0 bg-transparent text-sm focus:outline-none py-0.5"
+              style={{ color: 'var(--text)' }}
             />
           </div>
         </div>
 
         {selected.length === 0 ? (
-          <div
-            className="border p-10 text-center text-xs font-mono"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
-          >
+          <div className="folio-card p-10 text-center text-sm font-mono" style={{ color: 'var(--text-muted)' }}>
             Add at least one state above to open the comparison ledger.
           </div>
         ) : totalVisibleRows === 0 ? (
-          <div
-            className="border p-10 text-center text-xs font-mono"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
-          >
+          <div className="folio-card p-10 text-center text-sm font-mono" style={{ color: 'var(--text-muted)' }}>
             No treaties match this comparison filter.
           </div>
         ) : (
-          <div
-            className="border overflow-x-auto"
-            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-          >
-            <table className="w-full text-left border-collapse">
-              <caption className="sr-only">Side-by-side treaty comparison ledger</caption>
-              <thead>
-                <tr
-                  className="border-b text-[10px] font-mono uppercase tracking-widest"
-                  style={{
-                    backgroundColor: 'var(--surface-muted)',
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-muted)',
-                  }}
-                >
-                  <th
-                    scope="col"
-                    className="sticky-col px-4 py-2.5 font-semibold min-w-[240px] border-r"
-                    style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+          <div className="folio-card overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <caption className="sr-only">Side-by-side treaty comparison ledger</caption>
+                <thead>
+                  <tr
+                    className="border-b text-xs font-mono uppercase"
+                    style={{
+                      backgroundColor: 'var(--surface-low)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--text-muted)',
+                    }}
                   >
-                    Instrument ({totalVisibleRows})
-                  </th>
-                  {selected.map((e) => (
                     <th
                       scope="col"
-                      key={e.idx}
-                      className="px-3 py-2.5 font-semibold min-w-[138px] border-r last:border-r-0"
-                      style={{ borderColor: 'var(--border)' }}
+                      className="sticky-col px-4 py-3.5 font-bold min-w-[240px] border-r"
+                      style={{ backgroundColor: 'var(--surface-low)', borderColor: 'var(--border)' }}
                     >
-                      <div className="truncate max-w-[140px]" style={{ color: 'var(--text)' }}>
-                        {e.name}
-                      </div>
-                      <div className="tabular-nums font-normal mt-0.5">
-                        {e.ratified}/{TOTAL_CONVS} · {e.pct.toFixed(0)}%
-                      </div>
+                      Instrument ({totalVisibleRows})
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {groupedRows.map((group) => (
-                  <React.Fragment key={group.cat}>
-                    <tr
-                      className="border-y"
-                      style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
-                    >
+                    {selected.map((e) => (
                       <th
-                        colSpan={selected.length + 1}
-                        scope="colgroup"
-                        className="px-4 py-2 text-[10px] font-mono uppercase tracking-widest font-semibold"
-                        style={{ color: 'var(--text-muted)' }}
+                        scope="col"
+                        key={e.idx}
+                        className="px-4 py-3.5 font-bold min-w-[140px] border-r last:border-r-0"
+                        style={{ borderColor: 'var(--border)' }}
                       >
-                        {group.cat} ({group.items.length})
+                        <div className="truncate max-w-[145px]" style={{ color: 'var(--text)' }}>
+                          {e.name}
+                        </div>
+                        <div className="tabular-nums font-normal mt-0.5">
+                          {e.ratified}/{TOTAL_CONVS} · {e.pct.toFixed(0)}%
+                        </div>
                       </th>
-                    </tr>
-                    {group.items.map((c) => {
-                      const vals = selected.map((e) => e.s[c.i]);
-                      const isDivergent = selected.length >= 2 && !vals.every((v) => v === vals[0]);
-                      const meta = getTreatyMetadata(c);
-                      const dateStamp = meta.inForce
-                        ? `IN FORCE ${meta.inForce}`
-                        : meta.adopted || `${c.ratified} PARTIES`;
-                      return (
-                        <tr
-                          key={c.i}
-                          className="border-b transition-colors hover:bg-[var(--surface-muted)]/60"
-                          style={{
-                            borderColor: 'var(--border)',
-                            backgroundColor: isDivergent
-                              ? 'color-mix(in srgb, var(--warning) 6%, var(--surface))'
-                              : 'var(--surface)',
-                          }}
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupedRows.map((group) => (
+                    <React.Fragment key={group.cat}>
+                      <tr
+                        className="border-y"
+                        style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+                      >
+                        <th
+                          colSpan={selected.length + 1}
+                          scope="colgroup"
+                          className="px-4 py-2 text-xs font-mono uppercase tracking-wide font-bold"
+                          style={{ color: 'var(--text-muted)' }}
                         >
-                          <td
-                            className="sticky-col px-4 py-2.5 border-r"
+                          {group.cat} ({group.items.length})
+                        </th>
+                      </tr>
+                      {group.items.map((c) => {
+                        const vals = selected.map((e) => e.s[c.i]);
+                        const isDivergent = selected.length >= 2 && !vals.every((v) => v === vals[0]);
+                        const meta = getTreatyMetadata(c);
+                        const dateStamp = meta.inForce
+                          ? `In force ${meta.inForce}`
+                          : meta.adopted || `${c.ratified} parties`;
+                        return (
+                          <tr
+                            key={c.i}
+                            className="border-b transition-colors hover:bg-[var(--surface-low)]"
                             style={{
-                              borderColor: 'var(--border)',
+                              borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
                               backgroundColor: isDivergent
-                                ? 'color-mix(in srgb, var(--warning) 6%, var(--surface))'
+                                ? 'color-mix(in oklab, var(--accent-soft) 35%, var(--surface))'
                                 : 'var(--surface)',
                             }}
                           >
-                            <button
-                              type="button"
-                              onClick={() => onJumpConvention && onJumpConvention(c.i)}
-                              className="text-left group cursor-pointer block w-full"
+                            <td
+                              className="sticky-col px-4 py-3 border-r"
+                              style={{
+                                borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)',
+                                backgroundColor: isDivergent
+                                  ? 'color-mix(in oklab, var(--accent-soft) 35%, var(--surface))'
+                                  : 'var(--surface)',
+                              }}
                             >
-                              <div className="flex items-baseline gap-2 min-w-0">
-                                <span
-                                  className="text-[10px] font-mono uppercase px-1.5 py-0.5 border shrink-0"
-                                  style={{
-                                    borderColor: 'var(--border)',
-                                    backgroundColor: 'var(--bg)',
-                                    color: c.o === 'UN' ? 'var(--un-accent)' : 'var(--text-muted)',
-                                  }}
+                              <button
+                                type="button"
+                                onClick={() => onJumpConvention && onJumpConvention(c.i)}
+                                className="text-left group cursor-pointer block w-full"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <AgencyBadge org={c.o} />
+                                  <span className="font-headline text-sm font-semibold group-hover:underline">
+                                    {c.n}
+                                  </span>
+                                </div>
+                                <div
+                                  className="text-[11px] font-mono mt-0.5 pl-10"
+                                  style={{ color: 'var(--text-muted)' }}
                                 >
-                                  {c.o}
-                                </span>
-                                <span className="text-xs sm:text-sm font-medium group-hover:underline">
-                                  {c.n}
-                                </span>
-                              </div>
-                              <div
-                                className="text-[10px] font-mono uppercase tracking-wider mt-0.5 pl-9"
-                                style={{ color: 'var(--text-muted)' }}
-                              >
-                                {dateStamp}
-                                {isDivergent ? ' · DIVERGENT' : ''}
-                              </div>
-                            </button>
-                          </td>
-                          {selected.map((e) => {
-                            const st = e.s[c.i];
-                            return (
-                              <td
-                                key={e.idx}
-                                className="px-3 py-2.5 text-[11px] font-mono uppercase tracking-wider whitespace-nowrap border-r last:border-r-0"
-                                style={{ borderColor: 'var(--border)' }}
-                              >
-                                {st === 'x' ? (
-                                  <span className="font-semibold" style={{ color: 'var(--success)' }}>
-                                    ● ACTIVE PARTY
-                                  </span>
-                                ) : st === 'd' ? (
-                                  <span className="font-semibold" style={{ color: 'var(--warning)' }}>
-                                    ● DENOUNCED
-                                  </span>
-                                ) : (
-                                  <span style={{ color: 'var(--text-muted)' }}>— NON-PARTY</span>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
+                                  {dateStamp}
+                                  {isDivergent ? ' · Divergent' : ''}
+                                </div>
+                              </button>
+                            </td>
+                            {selected.map((e) => {
+                              const st = e.s[c.i];
+                              return (
+                                <td
+                                  key={e.idx}
+                                  className="px-4 py-3 text-xs font-mono whitespace-nowrap border-r last:border-r-0"
+                                  style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}
+                                >
+                                  {st === 'x' ? (
+                                    <span className="font-bold" style={{ color: 'var(--primary)' }}>
+                                      ✓ Party
+                                    </span>
+                                  ) : st === 'd' ? (
+                                    <span className="font-bold" style={{ color: 'var(--secondary)' }}>
+                                      Denounced
+                                    </span>
+                                  ) : (
+                                    <span style={{ color: 'var(--text-muted)' }}>— Not Party</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>
