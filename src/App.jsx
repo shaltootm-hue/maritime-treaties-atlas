@@ -79,9 +79,10 @@ function readInitialURLState() {
     if (parsed.length > 0) compareIds = parsed.slice(0, 5);
   }
 
+  const normalizedView = view === 'stats' ? 'analytics' : view;
   let initialTab = 'home';
-  if (TABS.some((t) => t.id === view)) {
-    initialTab = view;
+  if (TABS.some((t) => t.id === normalizedView)) {
+    initialTab = normalizedView;
   } else if (compareIds) {
     initialTab = 'compare';
   } else if (treaty || ent || mode) {
@@ -733,7 +734,20 @@ export default function App() {
           />
         )}
         {tab === 'compare' && (
-          <CompareView compareIds={compareIds} setCompareIds={setCompareIds} />
+          <CompareView
+            compareIds={compareIds}
+            setCompareIds={setCompareIds}
+            onJumpEntity={(idx) => {
+              setSelectedEntityIdx(idx);
+              setTab('states');
+            }}
+            onJumpConvention={(idx) => {
+              setSelectedConvIdx(idx);
+              setTab('conventions');
+            }}
+            onCopyDeepLink={handleCopyDeepLink}
+            copiedLink={copiedLink}
+          />
         )}
         {tab === 'matrix' && (
           <MatrixView
@@ -746,6 +760,8 @@ export default function App() {
               setMapConvIdx(idx);
               setTab('map');
             }}
+            onCopyDeepLink={handleCopyDeepLink}
+            copiedLink={copiedLink}
           />
         )}
         {tab === 'analytics' && (
@@ -759,6 +775,8 @@ export default function App() {
               setMapConvIdx(idx);
               setTab('map');
             }}
+            onCopyDeepLink={handleCopyDeepLink}
+            copiedLink={copiedLink}
           />
         )}
       </main>
