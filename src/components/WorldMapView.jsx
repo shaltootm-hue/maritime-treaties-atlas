@@ -33,6 +33,7 @@ export default function WorldMapView({
 
   const stageRef = useRef(null);
   const svgRef = useRef(null);
+  const inspectorRef = useRef(null);
   const dragRef = useRef(null);
   const wasDraggingRef = useRef(false);
 
@@ -50,6 +51,21 @@ export default function WorldMapView({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mapEntityIdx, setMapEntityIdx]);
+
+  // On mobile/tablet (< 1024px), smoothly bring the stacked State Inspector into view when a country is tapped
+  useEffect(() => {
+    if (mapEntityIdx === null) return;
+    if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frameId = window.requestAnimationFrame(() => {
+      inspectorRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'nearest',
+      });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [mapEntityIdx]);
 
   const sortedEntitiesAlpha = useMemo(
     () => [...ENTITIES].sort((a, b) => a.name.localeCompare(b.name)),
@@ -99,16 +115,30 @@ export default function WorldMapView({
     });
   }
 
-  function handleWheel(e) {
-    e.preventDefault();
-    const { x, y } = clientToSvgPoint(e.clientX, e.clientY);
-    zoomBy(e.deltaY < 0 ? 1.25 : 0.8, x, y);
-  }
+  // Restrict wheel zooming strictly to trackpad pinch-to-zoom (ctrlKey / metaKey)
+  // so regular vertical scroll / mouse wheel scrolls the page normally.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    function onWheel(e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const { x, y } = clientToSvgPoint(e.clientX, e.clientY);
+      zoomBy(e.deltaY < 0 ? 1.25 : 0.8, x, y);
+    }
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, []);
 
   function handlePointerDown(e) {
     if (e.target.closest('button') || e.target.closest('input') || e.target.closest('select')) return;
+    if (transform.k <= 1) return;
+    if (dragRef.current) return;
     const startPt = clientToSvgPoint(e.clientX, e.clientY);
     dragRef.current = {
+      pointerId: e.pointerId,
+      clientX: e.clientX,
+      clientY: e.clientY,
       sx: startPt.x,
       sy: startPt.y,
       otx: transform.tx,
@@ -118,19 +148,28 @@ export default function WorldMapView({
   }
 
   function handlePointerMove(e) {
-    if (!dragRef.current || !svgRef.current) return;
-    const curPt = clientToSvgPoint(e.clientX, e.clientY);
-    const dx = curPt.x - dragRef.current.sx;
-    const dy = curPt.y - dragRef.current.sy;
-    if (Math.hypot(dx, dy) > 3) {
-      dragRef.current.moved = true;
+    const drag = dragRef.current;
+    if (!drag || !svgRef.current) return;
+    if (drag.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
+    const clientDist = Math.hypot(e.clientX - drag.clientX, e.clientY - drag.clientY);
+    if (clientDist > 6) {
+      drag.moved = true;
     }
+    if (!drag.moved) return;
+    const curPt = clientToSvgPoint(e.clientX, e.clientY);
+    const dx = curPt.x - drag.sx;
+    const dy = curPt.y - drag.sy;
+    const nextTx = drag.otx + dx;
+    const nextTy = drag.oty + dy;
     setActiveRegion('');
-    setTransform((prev) => clamp(prev.k, dragRef.current.otx + dx, dragRef.current.oty + dy));
+    setTransform((prev) => clamp(prev.k, nextTx, nextTy));
   }
 
-  function handlePointerUp() {
-    if (dragRef.current?.moved) {
+  function handlePointerUp(e) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (e && drag.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
+    if (drag.moved) {
       wasDraggingRef.current = true;
       window.setTimeout(() => {
         wasDraggingRef.current = false;
@@ -140,7 +179,7 @@ export default function WorldMapView({
   }
 
   function getFill(entityIdx) {
-    if (entityIdx < 0) return { fill: 'var(--surface-muted)', opacity: 0.65 };
+    if (entityIdx < 0 || !ENTITIES[entityIdx]) return { fill: 'var(--surface-muted)', opacity: 0.65 };
     const ent = ENTITIES[entityIdx];
     if (mapMode === 'convention') {
       const ch = ent.s[mapConvIdx];
@@ -158,7 +197,8 @@ export default function WorldMapView({
   }
 
   function showTip(e, idx, isPin) {
-    if (!stageRef.current) return;
+    if (!stageRef.current || !ENTITIES[idx]) return;
+    if (e.nativeEvent?.sourceCapabilities?.firesTouchEvents) return;
     const rect = stageRef.current.getBoundingClientRect();
     let x = e.clientX - rect.left + 12;
     let y = e.clientY - rect.top + 12;
@@ -391,15 +431,16 @@ export default function WorldMapView({
           {/* SVG Canvas */}
           <div
             ref={stageRef}
-            onWheel={handleWheel}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerLeave={() => {
-              handlePointerUp();
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={(e) => {
+              handlePointerUp(e);
               setTooltip(null);
             }}
             className="relative flex-1 w-full min-h-[360px] map-canvas admiralty-grid-bg overflow-hidden"
+            style={{ touchAction: transform.k > 1 ? 'none' : 'pan-y' }}
           >
             <svg
               ref={svgRef}
@@ -453,6 +494,7 @@ export default function WorldMapView({
                           p.i >= 0
                             ? (e) => {
                                 e.stopPropagation();
+                                setTooltip(null);
                                 if (!wasDraggingRef.current) setMapEntityIdx(p.i);
                               }
                             : undefined
@@ -475,6 +517,7 @@ export default function WorldMapView({
                           onMouseLeave={() => setTooltip(null)}
                           onClick={(e) => {
                             e.stopPropagation();
+                            setTooltip(null);
                             if (!wasDraggingRef.current) setMapEntityIdx(pin.i);
                           }}
                         >
@@ -508,7 +551,7 @@ export default function WorldMapView({
             </svg>
 
             {/* Hover Tooltip */}
-            {tooltip && (() => {
+            {tooltip && ENTITIES[tooltip.idx] && (() => {
               const ent = ENTITIES[tooltip.idx];
               const ch = ent.s[mapConvIdx];
               const domSt = getEntityDomainStats(ent, mapHeatmapCat);
@@ -707,7 +750,7 @@ export default function WorldMapView({
                     {mapHeatmapCat === 'ALL' ? `All ${TOTAL_CONVS} Instruments` : mapHeatmapCat}
                   </strong>
                 </div>
-                <div style={{ color: 'var(--text-muted)' }}>Scroll to zoom · Drag to pan · Click any country</div>
+                <div style={{ color: 'var(--text-muted)' }}>Pinch to zoom · Drag to pan · Click any country</div>
               </>
             )}
           </div>
@@ -716,6 +759,7 @@ export default function WorldMapView({
         {/* Right Country Inspector (On-Demand) */}
         {selectedEntity && (
           <aside
+            ref={inspectorRef}
             aria-label="State inspection panel"
             className="lg:col-span-4 border overflow-hidden flex flex-col lg:h-full atlas-inspector-enter"
             style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
@@ -757,7 +801,7 @@ export default function WorldMapView({
                     onClick={() => setMapEntityIdx(null)}
                     aria-label="Close state inspector"
                     title="Close state inspector (Esc)"
-                    className="w-7 h-7 inline-flex items-center justify-center text-sm font-mono border shrink-0 cursor-pointer transition-colors hover:opacity-80"
+                    className="w-8 h-8 lg:w-7 lg:h-7 inline-flex items-center justify-center text-sm font-mono border shrink-0 cursor-pointer transition-colors hover:opacity-80"
                     style={{
                       backgroundColor: 'var(--bg)',
                       borderColor: 'var(--border)',
@@ -843,7 +887,7 @@ export default function WorldMapView({
               />
             </div>
 
-            <div className="flex-1 min-h-[240px] lg:min-h-0 overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex-1 min-h-[240px] max-h-[420px] lg:min-h-0 lg:max-h-none overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
               {inspConvs.map((c) => {
                 const ch = selectedEntity.s[c.i];
                 const isMapped = mapMode === 'convention' && mapConvIdx === c.i;

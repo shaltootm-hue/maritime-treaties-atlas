@@ -131,7 +131,6 @@ body {
 }
 
 .map-canvas {
-  touch-action: none;
   user-select: none;
 }
 
@@ -209,11 +208,24 @@ body {
   @keyframes atlasInspectorEnter {
     from {
       opacity: 0;
-      transform: translateX(10px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
-      transform: translateX(0);
+      transform: translateY(0);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    @keyframes atlasInspectorEnter {
+      from {
+        opacity: 0;
+        transform: translateX(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
     }
   }
 }
