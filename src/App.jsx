@@ -103,7 +103,7 @@ function readInitialURLState() {
   return {
     tab: initialTab,
     treatyIdx: treaty?.i,
-    entityIdx: ent?.idx,
+    entityIdx: ent?.idx ?? null,
     mapMode: mode === 'heatmap' ? 'heatmap' : 'convention',
     compareIds,
   };
@@ -129,9 +129,7 @@ export default function App() {
   const [mapMode, setMapMode] = useState(initial.mapMode || 'convention');
   const [mapConvIdx, setMapConvIdx] = useState(initial.treatyIdx ?? 0);
   const [mapHeatmapCat, setMapHeatmapCat] = useState('ALL');
-  const [mapEntityIdx, setMapEntityIdx] = useState(
-    initial.entityIdx ?? ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
-  );
+  const [mapEntityIdx, setMapEntityIdx] = useState(initial.entityIdx);
 
   const [selectedEntityIdx, setSelectedEntityIdx] = useState(
     initial.entityIdx ?? ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
@@ -185,7 +183,7 @@ export default function App() {
       if (mapMode === 'convention' && CONVENTIONS[mapConvIdx]) {
         params.set('treaty', CONVENTIONS[mapConvIdx].slug);
       }
-      if (ENTITIES[mapEntityIdx]) {
+      if (mapEntityIdx !== null && ENTITIES[mapEntityIdx]) {
         params.set('state', toSlug(ENTITIES[mapEntityIdx].name));
       }
     } else if (tab === 'states' && ENTITIES[selectedEntityIdx]) {
@@ -241,6 +239,7 @@ export default function App() {
       launchAtlas(() => {
         setMapMode('convention');
         setMapConvIdx(targetIdx);
+        setMapEntityIdx(null);
       });
     } else if (omniResults.states[0]) {
       const targetEntityIdx = omniResults.states[0].idx;
@@ -250,7 +249,9 @@ export default function App() {
         setMapEntityIdx(targetEntityIdx);
       });
     } else if (!omniQuery.trim()) {
-      launchAtlas();
+      launchAtlas(() => {
+        setMapEntityIdx(null);
+      });
     }
   }
 
@@ -464,7 +465,7 @@ export default function App() {
 
                 <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
-                    onClick={() => launchAtlas()}
+                    onClick={() => launchAtlas(() => setMapEntityIdx(null))}
                     className="inline-flex items-center gap-2.5 px-5 py-3 text-xs sm:text-sm font-mono font-semibold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-90"
                     style={{
                       backgroundColor: 'var(--primary)',
@@ -566,6 +567,7 @@ export default function App() {
                                 launchAtlas(() => {
                                   setMapMode('convention');
                                   setMapConvIdx(c.i);
+                                  setMapEntityIdx(null);
                                 });
                               }}
                               className="w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 border-b cursor-pointer hover:opacity-80"
@@ -651,6 +653,7 @@ export default function App() {
                         launchAtlas(() => {
                           setMapMode('convention');
                           setMapConvIdx(ins.convIdx);
+                          setMapEntityIdx(null);
                         })
                       }
                       className="text-left p-5 sm:p-6 transition-colors cursor-pointer group hover:bg-[var(--surface)]"

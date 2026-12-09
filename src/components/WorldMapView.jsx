@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import mapData from '../data/worldMap.json';
 import {
   CATEGORIES,
@@ -34,9 +34,22 @@ export default function WorldMapView({
   const stageRef = useRef(null);
   const svgRef = useRef(null);
   const dragRef = useRef(null);
+  const wasDraggingRef = useRef(false);
 
-  const selectedEntity = ENTITIES[mapEntityIdx] || ENTITIES[0];
+  const selectedEntity =
+    mapEntityIdx !== null && ENTITIES[mapEntityIdx] ? ENTITIES[mapEntityIdx] : null;
   const currentConv = CONVENTIONS[mapConvIdx] || CONVENTIONS[0];
+
+  useEffect(() => {
+    if (mapEntityIdx === null) return;
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setMapEntityIdx(null);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mapEntityIdx, setMapEntityIdx]);
 
   const sortedEntitiesAlpha = useMemo(
     () => [...ENTITIES].sort((a, b) => a.name.localeCompare(b.name)),
@@ -100,6 +113,7 @@ export default function WorldMapView({
       sy: startPt.y,
       otx: transform.tx,
       oty: transform.ty,
+      moved: false,
     };
   }
 
@@ -108,11 +122,20 @@ export default function WorldMapView({
     const curPt = clientToSvgPoint(e.clientX, e.clientY);
     const dx = curPt.x - dragRef.current.sx;
     const dy = curPt.y - dragRef.current.sy;
+    if (Math.hypot(dx, dy) > 3) {
+      dragRef.current.moved = true;
+    }
     setActiveRegion('');
     setTransform((prev) => clamp(prev.k, dragRef.current.otx + dx, dragRef.current.oty + dy));
   }
 
   function handlePointerUp() {
+    if (dragRef.current?.moved) {
+      wasDraggingRef.current = true;
+      window.setTimeout(() => {
+        wasDraggingRef.current = false;
+      }, 0);
+    }
     dragRef.current = null;
   }
 
@@ -145,11 +168,15 @@ export default function WorldMapView({
   }
 
   const catStats = useMemo(
-    () => CATEGORIES.map((cat) => ({ cat, ...getEntityDomainStats(selectedEntity, cat) })),
+    () =>
+      selectedEntity
+        ? CATEGORIES.map((cat) => ({ cat, ...getEntityDomainStats(selectedEntity, cat) }))
+        : [],
     [selectedEntity]
   );
 
   const inspConvs = useMemo(() => {
+    if (!selectedEntity) return [];
     const q = inspSearch.trim().toLowerCase();
     return CONVENTIONS.filter((c) => {
       const ch = selectedEntity.s[c.i];
@@ -309,9 +336,10 @@ export default function WorldMapView({
         {/* Inspect State Selector */}
         <select
           aria-label="Inspect a state"
-          value=""
+          value={selectedEntity ? String(selectedEntity.idx) : ''}
           onChange={(e) => {
             if (e.target.value !== '') setMapEntityIdx(Number(e.target.value));
+            else setMapEntityIdx(null);
           }}
           className="w-40 sm:w-44 px-2 py-1 text-xs border shrink-0"
           style={{
@@ -355,7 +383,9 @@ export default function WorldMapView({
         }`}
       >
         <div
-          className="lg:col-span-8 border overflow-hidden flex flex-col lg:h-full"
+          className={`${
+            selectedEntity ? 'lg:col-span-8' : 'lg:col-span-12'
+          } border overflow-hidden flex flex-col lg:h-full`}
           style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           {/* SVG Canvas */}
@@ -381,6 +411,10 @@ export default function WorldMapView({
                   ? `World map showing ratification status for ${currentConv.n}`
                   : `World map showing ratification coverage heatmap for ${mapHeatmapCat}`
               }
+              onClick={() => {
+                if (wasDraggingRef.current) return;
+                if (mapEntityIdx !== null) setMapEntityIdx(null);
+              }}
               className="w-full h-full block"
             >
               <g transform={`translate(${transform.tx},${transform.ty}) scale(${transform.k})`}>
@@ -402,7 +436,7 @@ export default function WorldMapView({
                 <g>
                   {mapData.polygons.map((p, idx) => {
                     const { fill, opacity } = getFill(p.i);
-                    const isSel = p.i >= 0 && p.i === mapEntityIdx;
+                    const isSel = mapEntityIdx !== null && p.i >= 0 && p.i === mapEntityIdx;
                     return (
                       <path
                         key={idx}
@@ -415,7 +449,14 @@ export default function WorldMapView({
                         onMouseEnter={p.i >= 0 ? (e) => showTip(e, p.i, false) : undefined}
                         onMouseMove={p.i >= 0 ? (e) => showTip(e, p.i, false) : undefined}
                         onMouseLeave={p.i >= 0 ? () => setTooltip(null) : undefined}
-                        onClick={p.i >= 0 ? () => setMapEntityIdx(p.i) : undefined}
+                        onClick={
+                          p.i >= 0
+                            ? (e) => {
+                                e.stopPropagation();
+                                if (!wasDraggingRef.current) setMapEntityIdx(p.i);
+                              }
+                            : undefined
+                        }
                       />
                     );
                   })}
@@ -425,14 +466,17 @@ export default function WorldMapView({
                   <g>
                     {mapData.pins.map((pin) => {
                       const { fill, opacity } = getFill(pin.i);
-                      const isSel = pin.i === mapEntityIdx;
+                      const isSel = mapEntityIdx !== null && pin.i === mapEntityIdx;
                       return (
                         <g
                           key={pin.i}
                           onMouseEnter={(e) => showTip(e, pin.i, true)}
                           onMouseMove={(e) => showTip(e, pin.i, true)}
                           onMouseLeave={() => setTooltip(null)}
-                          onClick={() => setMapEntityIdx(pin.i)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!wasDraggingRef.current) setMapEntityIdx(pin.i);
+                          }}
                         >
                           <circle
                             cx={pin.x}
@@ -669,166 +713,184 @@ export default function WorldMapView({
           </div>
         </div>
 
-        {/* Right Country Inspector */}
-        <aside
-          aria-label="State inspection panel"
-          className="lg:col-span-4 border overflow-hidden flex flex-col lg:h-full"
-          style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
-        >
-          <div className="p-3.5 border-b space-y-2.5 shrink-0" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <h1 className="text-base font-semibold truncate">{selectedEntity.name}</h1>
-                  <span
-                    className="px-1.5 py-0.5 text-xs font-mono font-semibold border"
+        {/* Right Country Inspector (On-Demand) */}
+        {selectedEntity && (
+          <aside
+            aria-label="State inspection panel"
+            className="lg:col-span-4 border overflow-hidden flex flex-col lg:h-full atlas-inspector-enter"
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            <div className="p-3.5 border-b space-y-2.5 shrink-0" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h1 className="text-base font-semibold truncate">{selectedEntity.name}</h1>
+                    <span
+                      className="px-1.5 py-0.5 text-xs font-mono font-semibold border"
+                      style={{
+                        backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
+                        borderColor: 'color-mix(in srgb, var(--primary) 30%, transparent)',
+                        color: 'var(--primary)',
+                      }}
+                    >
+                      #{selectedEntity.rank}
+                    </span>
+                  </div>
+                  <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                    <strong style={{ color: 'var(--text)' }}>
+                      {selectedEntity.ratified}/{TOTAL_CONVS}
+                    </strong>{' '}
+                    ratified (UN: {selectedEntity.unRat}/4 · IMO: {selectedEntity.imoRat}/60)
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenFullState(selectedEntity.idx)}
+                    className="px-2.5 py-1 text-xs font-mono border shrink-0 cursor-pointer hover:opacity-80"
+                    style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+                  >
+                    Full Profile →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapEntityIdx(null)}
+                    aria-label="Close state inspector"
+                    title="Close state inspector (Esc)"
+                    className="w-7 h-7 inline-flex items-center justify-center text-sm font-mono border shrink-0 cursor-pointer transition-colors hover:opacity-80"
                     style={{
-                      backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-                      borderColor: 'color-mix(in srgb, var(--primary) 30%, transparent)',
-                      color: 'var(--primary)',
+                      backgroundColor: 'var(--bg)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--text)',
                     }}
                   >
-                    #{selectedEntity.rank}
-                  </span>
-                </div>
-                <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  <strong style={{ color: 'var(--text)' }}>
-                    {selectedEntity.ratified}/{TOTAL_CONVS}
-                  </strong>{' '}
-                  ratified (UN: {selectedEntity.unRat}/4 · IMO: {selectedEntity.imoRat}/60)
+                    ×
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onOpenFullState(selectedEntity.idx)}
-                className="px-2.5 py-1 text-xs font-mono border shrink-0 cursor-pointer hover:opacity-80"
-                style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
-              >
-                Full Profile →
-              </button>
-            </div>
 
-            {mapMode === 'convention' && (
-              <div
-                className="p-2.5 border flex items-center justify-between gap-2"
-                style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
-              >
-                <div className="min-w-0">
-                  <div className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-                    <AgencyBadge org={currentConv.o} />
-                    <span>Mapped Treaty</span>
+              {mapMode === 'convention' && (
+                <div
+                  className="p-2.5 border flex items-center justify-between gap-2"
+                  style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)' }}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+                      <AgencyBadge org={currentConv.o} />
+                      <span>Mapped Treaty</span>
+                    </div>
+                    <div className="text-xs font-medium truncate mt-0.5">{currentConv.n}</div>
                   </div>
-                  <div className="text-xs font-medium truncate mt-0.5">{currentConv.n}</div>
+                  <StatusBadge status={selectedEntity.s[mapConvIdx]} />
                 </div>
-                <StatusBadge status={selectedEntity.s[mapConvIdx]} />
-              </div>
-            )}
+              )}
 
-            <div className="space-y-1.5">
-              {catStats.map((cs) => (
-                <div key={cs.cat} className="flex items-center gap-2 text-xs">
-                  <span className="w-28 truncate" style={{ color: 'var(--text-muted)' }} title={cs.cat}>
-                    {cs.cat}
-                  </span>
-                  <div
-                    className="flex-1 h-1.5 overflow-hidden"
-                    style={{ backgroundColor: 'var(--surface-muted)' }}
-                  >
+              <div className="space-y-1.5">
+                {catStats.map((cs) => (
+                  <div key={cs.cat} className="flex items-center gap-2 text-xs">
+                    <span className="w-28 truncate" style={{ color: 'var(--text-muted)' }} title={cs.cat}>
+                      {cs.cat}
+                    </span>
                     <div
-                      className="h-full"
-                      style={{ width: `${cs.pct}%`, backgroundColor: CAT_COLORS[cs.cat] }}
-                    />
+                      className="flex-1 h-1.5 overflow-hidden"
+                      style={{ backgroundColor: 'var(--surface-muted)' }}
+                    >
+                      <div
+                        className="h-full"
+                        style={{ width: `${cs.pct}%`, backgroundColor: CAT_COLORS[cs.cat] }}
+                      />
+                    </div>
+                    <span className="w-9 text-right font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                      {cs.rat}/{cs.total}
+                    </span>
                   </div>
-                  <span className="w-9 text-right font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                    {cs.rat}/{cs.total}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-2.5 border-b space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
-            <div className="flex items-center border" style={{ borderColor: 'var(--border)' }}>
-              {[
-                ['ALL', 'All'],
-                ['x', `✓ ${selectedEntity.ratified}`],
-                ['d', `d ${selectedEntity.denounced}`],
-                ['.', `· ${selectedEntity.notParty}`],
-              ].map(([val, lbl], i) => (
-                <button
-                  type="button"
-                  key={val}
-                  onClick={() => setInspFilter(val)}
-                  className="flex-1 px-2 py-1 text-xs font-mono font-medium cursor-pointer transition-colors"
-                  style={{
-                    borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
-                    ...(inspFilter === val
-                      ? { backgroundColor: 'var(--text)', color: 'var(--bg)' }
-                      : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }),
-                  }}
-                >
-                  {lbl}
-                </button>
-              ))}
-            </div>
-            <input
-              type="search"
-              aria-label="Filter treaties in inspector"
-              value={inspSearch}
-              onChange={(e) => setInspSearch(e.target.value)}
-              placeholder="Filter treaties (click to map)..."
-              className="w-full px-2.5 py-1.5 text-xs border"
-              style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
-            />
-          </div>
-
-          <div className="flex-1 min-h-[240px] lg:min-h-0 overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
-            {inspConvs.map((c) => {
-              const ch = selectedEntity.s[c.i];
-              const isMapped = mapMode === 'convention' && mapConvIdx === c.i;
-              return (
-                <button
-                  type="button"
-                  key={c.i}
-                  onClick={() => {
-                    setMapMode('convention');
-                    setMapConvIdx(c.i);
-                  }}
-                  className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
-                  style={
-                    isMapped
-                      ? {
-                          backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
-                          color: 'var(--primary)',
-                          fontWeight: 600,
-                          borderColor: 'var(--border)',
-                        }
-                      : { borderColor: 'var(--border)' }
-                  }
-                >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <AgencyBadge org={c.o} />
-                    <span className="truncate">{c.n}</span>
-                  </span>
-                  <span className="shrink-0 w-5 text-center font-semibold">
-                    {ch === 'x' ? (
-                      <span style={{ color: 'var(--success)' }}>✓</span>
-                    ) : ch === 'd' ? (
-                      <span style={{ color: 'var(--warning)' }}>d</span>
-                    ) : (
-                      <span className="opacity-35">·</span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-            {inspConvs.length === 0 && (
-              <div className="p-5 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-                No treaties match.
+                ))}
               </div>
-            )}
-          </div>
-        </aside>
+            </div>
+
+            <div className="p-2.5 border-b space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
+              <div className="flex items-center border" style={{ borderColor: 'var(--border)' }}>
+                {[
+                  ['ALL', 'All'],
+                  ['x', `✓ ${selectedEntity.ratified}`],
+                  ['d', `d ${selectedEntity.denounced}`],
+                  ['.', `· ${selectedEntity.notParty}`],
+                ].map(([val, lbl], i) => (
+                  <button
+                    type="button"
+                    key={val}
+                    onClick={() => setInspFilter(val)}
+                    className="flex-1 px-2 py-1 text-xs font-mono font-medium cursor-pointer transition-colors"
+                    style={{
+                      borderLeft: i > 0 ? '1px solid var(--border)' : 'none',
+                      ...(inspFilter === val
+                        ? { backgroundColor: 'var(--text)', color: 'var(--bg)' }
+                        : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }),
+                    }}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                aria-label="Filter treaties in inspector"
+                value={inspSearch}
+                onChange={(e) => setInspSearch(e.target.value)}
+                placeholder="Filter treaties (click to map)..."
+                className="w-full px-2.5 py-1.5 text-xs border"
+                style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
+              />
+            </div>
+
+            <div className="flex-1 min-h-[240px] lg:min-h-0 overflow-y-auto divide-y" style={{ borderColor: 'var(--border)' }}>
+              {inspConvs.map((c) => {
+                const ch = selectedEntity.s[c.i];
+                const isMapped = mapMode === 'convention' && mapConvIdx === c.i;
+                return (
+                  <button
+                    type="button"
+                    key={c.i}
+                    onClick={() => {
+                      setMapMode('convention');
+                      setMapConvIdx(c.i);
+                    }}
+                    className="w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
+                    style={
+                      isMapped
+                        ? {
+                            backgroundColor: 'color-mix(in srgb, var(--primary) 10%, transparent)',
+                            color: 'var(--primary)',
+                            fontWeight: 600,
+                            borderColor: 'var(--border)',
+                          }
+                        : { borderColor: 'var(--border)' }
+                    }
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      <AgencyBadge org={c.o} />
+                      <span className="truncate">{c.n}</span>
+                    </span>
+                    <span className="shrink-0 w-5 text-center font-semibold">
+                      {ch === 'x' ? (
+                        <span style={{ color: 'var(--success)' }}>✓</span>
+                      ) : ch === 'd' ? (
+                        <span style={{ color: 'var(--warning)' }}>d</span>
+                      ) : (
+                        <span className="opacity-35">·</span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+              {inspConvs.length === 0 && (
+                <div className="p-5 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+                  No treaties match.
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );
