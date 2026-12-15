@@ -5,6 +5,7 @@ import {
   CAT_COLORS,
   CONVENTIONS,
   ENTITIES,
+  PARTY_ELIGIBLE_COUNT,
   QUICK_MAP_CONVENTIONS,
   REGIONS,
   TOTAL_CONVS,
@@ -221,7 +222,14 @@ export default function WorldMapView({
     return CONVENTIONS.filter((c) => {
       const ch = selectedEntity.s[c.i];
       if (inspFilter !== 'ALL' && ch !== inspFilter) return false;
-      if (q && !c.n.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !c.n.toLowerCase().includes(q) &&
+        !c.title.toLowerCase().includes(q) &&
+        !c.rawName.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
   }, [selectedEntity, inspFilter, inspSearch]);
@@ -299,7 +307,7 @@ export default function WorldMapView({
                 const c = CONVENTIONS[q.idx];
                 return (
                   <option key={`featured-${q.idx}`} value={`featured:${q.idx}`}>
-                    ★ [{c.o}] {q.label} — {c.ratified} parties
+                    ★ [{c.o}] {q.label} — {c.ratified} {c.ratified === 1 ? 'party' : 'parties'}
                     {c.denounced ? ` (${c.denounced} den.)` : ''}
                   </option>
                 );
@@ -309,7 +317,7 @@ export default function WorldMapView({
               <optgroup key={cat} label={cat}>
                 {CONVENTIONS.filter((c) => c.c === cat).map((c) => (
                   <option key={c.i} value={String(c.i)}>
-                    [{c.o}] {c.n} — {c.ratified} parties
+                    [{c.o}] {c.n} — {c.ratified} {c.ratified === 1 ? 'party' : 'parties'}
                     {c.denounced ? ` (${c.denounced} den.)` : ''}
                   </option>
                 ))}
@@ -737,14 +745,14 @@ export default function WorldMapView({
                   <div
                     className="h-full"
                     style={{
-                      width: `${(currentConv.ratified / ENTITIES.length) * 100}%`,
+                      width: `${(currentConv.ratified / PARTY_ELIGIBLE_COUNT) * 100}%`,
                       backgroundColor: 'var(--primary-container)',
                     }}
                   />
                   <div
                     className="h-full"
                     style={{
-                      width: `${(currentConv.denounced / ENTITIES.length) * 100}%`,
+                      width: `${(currentConv.denounced / PARTY_ELIGIBLE_COUNT) * 100}%`,
                       backgroundColor: 'var(--accent)',
                     }}
                   />
@@ -796,10 +804,14 @@ export default function WorldMapView({
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenFullState(selectedEntity.idx)}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-colors hover:opacity-85"
+                  <a
+                    href={`/state/${selectedEntity.slug}/`}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                      ev.preventDefault();
+                      onOpenFullState(selectedEntity.idx);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-colors hover:opacity-85 no-underline"
                     style={{
                       backgroundColor: 'var(--surface-low)',
                       borderColor: 'var(--border)',
@@ -807,7 +819,7 @@ export default function WorldMapView({
                     }}
                   >
                     Full Profile →
-                  </button>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setMapEntityIdx(null)}
@@ -835,7 +847,10 @@ export default function WorldMapView({
                       <AgencyBadge org={currentConv.o} />
                       <span>Mapped Treaty</span>
                     </div>
-                    <div className="font-headline text-sm font-semibold truncate mt-0.5">{currentConv.n}</div>
+                    <div className="font-headline text-sm font-semibold truncate mt-0.5">{currentConv.short}</div>
+                    <div className="text-[11px] leading-snug line-clamp-2 mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      {currentConv.title}
+                    </div>
                   </div>
                   <StatusBadge status={selectedEntity.s[mapConvIdx]} />
                 </div>

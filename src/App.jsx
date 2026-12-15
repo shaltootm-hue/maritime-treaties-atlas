@@ -29,6 +29,12 @@ import {
   findEntityByQuery,
   toSlug,
 } from './utils/maritimeStore';
+import {
+  HOME_TITLE,
+  INFO_TITLES,
+  getStateTitle,
+  getTreatyTitle,
+} from './utils/seoMeta';
 import { AgencyBadge } from './components/Badges';
 import HeroChartPreview from './components/HeroChartPreview';
 import WorldMapView from './components/WorldMapView';
@@ -41,12 +47,12 @@ import SiteFooter from './components/SiteFooter';
 import EditorialInfoView from './components/EditorialInfoView';
 
 const TABS = [
-  { id: 'map', label: 'Atlas', icon: Globe },
-  { id: 'states', label: 'States', icon: Flag },
-  { id: 'conventions', label: 'Conventions', icon: BookOpen },
-  { id: 'compare', label: 'Compare', icon: GitCompareArrows },
-  { id: 'matrix', label: 'Matrix', icon: Grid3X3 },
-  { id: 'analytics', label: 'Query & Stats', icon: BarChart3 },
+  { id: 'map', label: 'Atlas', icon: Globe, href: '/?view=map' },
+  { id: 'states', label: 'States', icon: Flag, href: '/states/' },
+  { id: 'conventions', label: 'Conventions', icon: BookOpen, href: '/treaties/' },
+  { id: 'compare', label: 'Compare', icon: GitCompareArrows, href: '/?view=compare' },
+  { id: 'matrix', label: 'Matrix', icon: Grid3X3, href: '/?view=matrix' },
+  { id: 'analytics', label: 'Query & Stats', icon: BarChart3, href: '/?view=analytics' },
 ];
 
 const INFO_VIEW_TITLES = {
@@ -57,19 +63,45 @@ const INFO_VIEW_TITLES = {
 
 const QUICK_JUMPS = [
   { label: 'UNCLOS 1982', type: 'treaty', convIdx: 0 },
-  { label: 'BBNJ', type: 'treaty', convIdx: 3 },
-  { label: 'SOLAS', type: 'treaty', convIdx: 6 },
+  { label: 'BBNJ Agreement 2023', type: 'treaty', convIdx: 3 },
+  { label: 'SOLAS 1974', type: 'treaty', convIdx: 6 },
   { label: 'Norway', type: 'state', name: 'Norway' },
   { label: 'Panama', type: 'state', name: 'Panama' },
 ];
+
+function isModifiedClick(e) {
+  return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+}
 
 function readInitialURLState() {
   if (typeof window === 'undefined') return { tab: 'home' };
   const params = new URLSearchParams(window.location.search);
   const view = params.get('view');
-  const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-  const treaty = findConventionBySlug(params.get('treaty'));
-  const ent = findEntityByQuery(params.get('state'));
+  const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  const segments = rawPath ? rawPath.split('/').map((s) => decodeURIComponent(s).toLowerCase()) : [];
+
+  let pathTab = null;
+  let pathTreaty = undefined;
+  let pathEntity = undefined;
+
+  if (segments[0] === 'state' && segments[1]) {
+    pathEntity = findEntityByQuery(segments[1]);
+    pathTab = 'states';
+  } else if (segments[0] === 'treaty' && segments[1]) {
+    pathTreaty = findConventionBySlug(segments[1]);
+    pathTab = 'conventions';
+  } else if (segments[0] === 'states' && segments.length === 1) {
+    pathTab = 'states';
+  } else if (segments[0] === 'treaties' && segments.length === 1) {
+    pathTab = 'conventions';
+  } else if (segments.length === 1 && INFO_VIEW_TITLES[segments[0]]) {
+    pathTab = segments[0];
+  }
+
+  const queryTreaty = findConventionBySlug(params.get('treaty'));
+  const queryEnt = findEntityByQuery(params.get('state'));
+  const treaty = pathTreaty ?? queryTreaty;
+  const ent = pathEntity ?? queryEnt;
   const mode = params.get('mode');
   const compareRaw = params.get('compare');
   let compareIds;
@@ -83,10 +115,10 @@ function readInitialURLState() {
 
   const normalizedView = view === 'stats' ? 'analytics' : view;
   let initialTab = 'home';
-  if (TABS.some((t) => t.id === normalizedView) || INFO_VIEW_TITLES[normalizedView]) {
+  if (pathTab) {
+    initialTab = pathTab;
+  } else if (TABS.some((t) => t.id === normalizedView) || INFO_VIEW_TITLES[normalizedView]) {
     initialTab = normalizedView;
-  } else if (INFO_VIEW_TITLES[pathSlug]) {
-    initialTab = pathSlug;
   } else if (compareIds) {
     initialTab = 'compare';
   } else if (treaty || ent || mode) {
@@ -104,6 +136,8 @@ function readInitialURLState() {
 
 export default function App() {
   const initial = useMemo(() => readInitialURLState(), []);
+  const hasMountedRef = useRef(false);
+  const isPopStateRef = useRef(false);
 
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -157,46 +191,84 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
+  // Support browser back/forward navigation across clean URLs and query views
+  useEffect(() => {
+    function handlePopState() {
+      const next = readInitialURLState();
+      isPopStateRef.current = true;
+      setTab(next.tab || 'home');
+      if (next.mapMode) setMapMode(next.mapMode);
+      if (next.treatyIdx !== undefined) {
+        setMapConvIdx(next.treatyIdx);
+        setSelectedConvIdx(next.treatyIdx);
+      }
+      if (next.entityIdx !== null && next.entityIdx !== undefined) {
+        setMapEntityIdx(next.entityIdx);
+        setSelectedEntityIdx(next.entityIdx);
+      } else if (next.tab === 'map') {
+        setMapEntityIdx(null);
+      }
+      if (next.compareIds) setCompareIds(next.compareIds);
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Sync deep-link URL and document title whenever key navigation state changes
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const activeTabObj = TABS.find((t) => t.id === tab);
-    const infoTitle = INFO_VIEW_TITLES[tab];
-    document.title = activeTabObj
-      ? `${activeTabObj.label} | Maritime Treaties Atlas`
-      : infoTitle
-        ? `${infoTitle} | Maritime Treaties Atlas`
-        : 'Maritime Treaties Atlas — Independent Law of the Sea Archive';
 
-    if (tab === 'home') {
-      if (window.location.search || window.location.pathname !== '/') {
-        window.history.replaceState(null, '', '/');
-      }
-      return;
-    }
+    let nextTitle = HOME_TITLE;
+    let newUrl = '/';
 
-    const params = new URLSearchParams();
-    params.set('view', tab);
-    if (tab === 'map') {
-      params.set('mode', mapMode);
-      if (mapMode === 'convention' && CONVENTIONS[mapConvIdx]) {
-        params.set('treaty', CONVENTIONS[mapConvIdx].slug);
-      }
-      if (mapEntityIdx !== null && ENTITIES[mapEntityIdx]) {
-        params.set('state', toSlug(ENTITIES[mapEntityIdx].name));
-      }
-    } else if (tab === 'states' && ENTITIES[selectedEntityIdx]) {
-      params.set('state', toSlug(ENTITIES[selectedEntityIdx].name));
+    if (tab === 'states' && ENTITIES[selectedEntityIdx]) {
+      const ent = ENTITIES[selectedEntityIdx];
+      nextTitle = getStateTitle(ent.name);
+      newUrl = `/state/${ent.slug}/`;
     } else if (tab === 'conventions' && CONVENTIONS[selectedConvIdx]) {
-      params.set('treaty', CONVENTIONS[selectedConvIdx].slug);
-    } else if (tab === 'compare' && compareIds.length > 0) {
-      params.set(
-        'compare',
-        compareIds.map((id) => toSlug(ENTITIES[id]?.name || '')).filter(Boolean).join(',')
-      );
+      const conv = CONVENTIONS[selectedConvIdx];
+      nextTitle = getTreatyTitle(conv.short);
+      newUrl = `/treaty/${conv.slug}/`;
+    } else if (INFO_TITLES[tab]) {
+      nextTitle = INFO_TITLES[tab];
+      newUrl = `/${tab}/`;
+    } else if (tab === 'home') {
+      nextTitle = HOME_TITLE;
+      newUrl = '/';
+    } else {
+      nextTitle = activeTabObj ? `${activeTabObj.label} | Maritime Treaties Atlas` : HOME_TITLE;
+      const params = new URLSearchParams();
+      params.set('view', tab);
+      if (tab === 'map') {
+        params.set('mode', mapMode);
+        if (mapMode === 'convention' && CONVENTIONS[mapConvIdx]) {
+          params.set('treaty', CONVENTIONS[mapConvIdx].slug);
+        }
+        if (mapEntityIdx !== null && ENTITIES[mapEntityIdx]) {
+          params.set('state', ENTITIES[mapEntityIdx].slug);
+        }
+      } else if (tab === 'compare' && compareIds.length > 0) {
+        params.set(
+          'compare',
+          compareIds.map((id) => ENTITIES[id]?.slug || toSlug(ENTITIES[id]?.name || '')).filter(Boolean).join(',')
+        );
+      }
+      newUrl = `/?${params.toString()}`;
     }
-    const newUrl = `/?${params.toString()}`;
-    window.history.replaceState(null, '', newUrl);
+
+    document.title = nextTitle;
+
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== newUrl) {
+      if (!hasMountedRef.current || isPopStateRef.current) {
+        window.history.replaceState(null, '', newUrl);
+      } else {
+        window.history.pushState(null, '', newUrl);
+      }
+    }
+    hasMountedRef.current = true;
+    isPopStateRef.current = false;
   }, [tab, mapMode, mapConvIdx, mapEntityIdx, selectedEntityIdx, selectedConvIdx, compareIds]);
 
   const omniResults = useMemo(() => {
@@ -204,7 +276,12 @@ export default function App() {
     if (!q) return { states: [], treaties: [] };
     const states = ENTITIES.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 5);
     const treaties = CONVENTIONS.filter(
-      (c) => c.n.toLowerCase().includes(q) || c.c.toLowerCase().includes(q) || c.o.toLowerCase() === q
+      (c) =>
+        c.n.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.rawName.toLowerCase().includes(q) ||
+        c.c.toLowerCase().includes(q) ||
+        c.o.toLowerCase() === q
     ).slice(0, 5);
     return { states, treaties };
   }, [omniQuery]);
@@ -323,7 +400,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
       {/* Top Archive Metadata Strip */}
       <div
-        className="border-b"
+        className="border-b overflow-x-clip"
         style={{
           backgroundColor: 'var(--strip-bg)',
           color: 'var(--strip-fg)',
@@ -333,7 +410,7 @@ export default function App() {
         <div
           className={`${
             isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'
-          } mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4`}
+          } mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
@@ -342,8 +419,8 @@ export default function App() {
               className="inline-block w-2 h-2 rounded-full shrink-0"
               style={{ backgroundColor: '#C85A32' }}
             />
-            <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase truncate">
-              Updated {META.updated} · Independent{' '}
+            <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase leading-snug">
+              {META.dataDatesShort} · Independent{' '}
               <a
                 href="https://github.com/shaltootm-hue/maritime-treaties-atlas"
                 target="_blank"
@@ -355,7 +432,7 @@ export default function App() {
               Archive
             </span>
           </div>
-          <div className="hidden md:flex items-center gap-3 font-mono text-xs opacity-90 shrink-0">
+          <div className="hidden xl:flex items-center gap-3 font-mono text-xs opacity-90 shrink-0">
             <span>51°29&apos;N 0°07&apos;W London</span>
             <span aria-hidden="true">/</span>
             <span>40°45&apos;N 73°58&apos;W New York</span>
@@ -374,31 +451,33 @@ export default function App() {
         <div
           className={`${
             isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'
-          } mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-4`}
+          } mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-2 sm:gap-4`}
         >
           {/* Brand Mark */}
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href="/"
+            onClick={(e) => {
+              if (isModifiedClick(e)) return;
+              e.preventDefault();
               setTab('home');
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0 group"
+            className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer min-w-0 group no-underline"
             title="Return to Home Overview"
           >
             <span
-              className="inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-lg font-mono text-xs lg:text-sm font-bold tracking-tight transition-opacity group-hover:opacity-90"
+              className="inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-lg font-mono text-xs lg:text-sm font-bold tracking-tight shrink-0 transition-opacity group-hover:opacity-90"
               style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
             >
               MT
             </span>
             <span
-              className="font-headline text-base lg:text-xl font-semibold tracking-tight transition-colors"
+              className="font-headline text-sm sm:text-base lg:text-xl font-semibold tracking-tight truncate transition-colors"
               style={{ color: 'var(--text)' }}
             >
               Maritime Treaties Atlas
             </span>
-          </button>
+          </a>
 
           {/* Desktop Primary Navigation */}
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 h-full">
@@ -406,12 +485,16 @@ export default function App() {
               const Icon = t.icon;
               const active = tab === t.id;
               return (
-                <button
-                  type="button"
+                <a
                   key={t.id}
-                  onClick={() => setTab(t.id)}
+                  href={t.href}
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    setTab(t.id);
+                  }}
                   aria-current={active ? 'page' : undefined}
-                  className="inline-flex items-center gap-1.5 h-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer border-b-2"
+                  className="inline-flex items-center gap-1.5 h-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer border-b-2 no-underline"
                   style={{
                     color: active ? 'var(--primary)' : 'var(--text-muted)',
                     borderBottomColor: active ? 'var(--primary)' : 'transparent',
@@ -419,7 +502,7 @@ export default function App() {
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t.label}</span>
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -500,15 +583,17 @@ export default function App() {
                 const Icon = t.icon;
                 const active = tab === t.id;
                 return (
-                  <button
-                    type="button"
+                  <a
                     key={t.id}
-                    onClick={() => {
+                    href={t.href}
+                    onClick={(e) => {
+                      if (isModifiedClick(e)) return;
+                      e.preventDefault();
                       setTab(t.id);
                       setMobileMenuOpen(false);
                     }}
                     aria-current={active ? 'page' : undefined}
-                    className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-bold border cursor-pointer transition-colors no-underline"
                     style={
                       active
                         ? {
@@ -525,7 +610,7 @@ export default function App() {
                   >
                     <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{t.label}</span>
-                  </button>
+                  </a>
                 );
               })}
             </nav>
@@ -784,10 +869,14 @@ export default function App() {
                     <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Launch Interactive Atlas</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab('conventions')}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85"
+                  <a
+                    href="/treaties/"
+                    onClick={(e) => {
+                      if (isModifiedClick(e)) return;
+                      e.preventDefault();
+                      setTab('conventions');
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85 no-underline"
                     style={{
                       backgroundColor: 'var(--surface)',
                       borderColor: 'var(--border)',
@@ -795,7 +884,7 @@ export default function App() {
                     }}
                   >
                     <span>Browse {TOTAL_CONVS} Treaties</span>
-                  </button>
+                  </a>
                 </div>
               </div>
 
@@ -878,15 +967,19 @@ export default function App() {
                     Foundational pillars of the maritime archive
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setTab('conventions')}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 shrink-0"
+                <a
+                  href="/treaties/"
+                  onClick={(e) => {
+                    if (isModifiedClick(e)) return;
+                    e.preventDefault();
+                    setTab('conventions');
+                  }}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 shrink-0 no-underline"
                   style={{ color: 'var(--primary)' }}
                 >
                   <span>View all {TOTAL_CONVS} conventions</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </a>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -895,7 +988,7 @@ export default function App() {
                   <div className="flex flex-col gap-3">
                     <header className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
-                        <h3 className="font-headline text-xl font-semibold">UNCLOS 1982</h3>
+                        <h3 className="font-headline text-xl font-semibold">{unclosConv.short}</h3>
                         <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
                           {unclosConv.ratified} PARTIES · IN FORCE 1994
                         </p>
@@ -929,12 +1022,12 @@ export default function App() {
                   </footer>
                 </article>
 
-                {/* Card 2: BBNJ High Seas Treaty */}
+                {/* Card 2: BBNJ Agreement 2023 */}
                 <article className="folio-card p-6 flex flex-col justify-between gap-5">
                   <div className="flex flex-col gap-3">
                     <header className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
-                        <h3 className="font-headline text-xl font-semibold">BBNJ High Seas Treaty</h3>
+                        <h3 className="font-headline text-xl font-semibold">{bbnjConv.short}</h3>
                         <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--secondary)' }}>
                           {bbnjConv.ratified} PARTIES · 2026 ENTRY INTO FORCE
                         </p>

@@ -9,75 +9,8 @@ import {
   getTreatyMetadata,
 } from '../utils/maritimeStore';
 
-const MATRIX_SHORT_CODES = {
-  0: 'UNCLOS 82',
-  1: 'PART XI 94',
-  2: 'FISH STOCKS 95',
-  3: 'BBNJ 23',
-  4: 'IMO CONV 48',
-  5: 'IMO AMD 21',
-  6: 'SOLAS 74',
-  7: 'SOLAS PROT 78',
-  8: 'SOLAS PROT 88',
-  9: 'SOLAS AGR 96',
-  10: 'LOAD LINES 66',
-  11: 'LOAD LINES 88',
-  12: 'TONNAGE 69',
-  13: 'COLREG 72',
-  14: 'CSC 72',
-  15: 'CSC AMD 93',
-  16: 'SFV PROT 93',
-  17: 'CAPE TOWN 12',
-  18: 'STCW 78',
-  19: 'STCW-F 95',
-  20: 'SAR 79',
-  21: 'STP 71',
-  22: 'SPACE STP 73',
-  23: 'IMSO 76',
-  24: 'INMARSAT OA 76',
-  25: 'IMSO AMD 06',
-  26: 'IMSO AMD 08',
-  27: 'FAL 65',
-  28: 'MARPOL I/II',
-  29: 'MARPOL III',
-  30: 'MARPOL IV',
-  31: 'MARPOL V',
-  32: 'MARPOL VI',
-  33: 'LONDON 72',
-  34: 'LONDON PROT 96',
-  35: 'INTERVENTION 69',
-  36: 'INTERVENTION 73',
-  37: 'CLC 69',
-  38: 'CLC PROT 76',
-  39: 'CLC PROT 92',
-  40: 'FUND PROT 76',
-  41: 'FUND PROT 92',
-  42: 'FUND PROT 03',
-  43: 'NUCLEAR 71',
-  44: 'PAL 74',
-  45: 'PAL PROT 76',
-  46: 'PAL PROT 90',
-  47: 'PAL PROT 02',
-  48: 'LLMC 76',
-  49: 'LLMC PROT 96',
-  50: 'SUA 88',
-  51: 'SUA PROT 88',
-  52: 'SUA 2005',
-  53: 'SUA PROT 05',
-  54: 'SALVAGE 89',
-  55: 'OPRC 90',
-  56: 'HNS 96',
-  57: 'HNS PROT 10',
-  58: 'OPRC/HNS 00',
-  59: 'BUNKERS 01',
-  60: 'AFS 01',
-  61: 'BWM 04',
-  62: 'NAIROBI WRC 07',
-  63: 'HONG KONG 09',
-};
-
 function shortCode(conv) {
-  return MATRIX_SHORT_CODES[conv.i] || conv.n.toUpperCase();
+  return conv.short;
 }
 
 export default function MatrixView({
@@ -254,7 +187,7 @@ export default function MatrixView({
 
         {/* Legend + Dimensions */}
         <div
-          className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs shrink-0 ml-auto pl-1"
+          className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs min-w-0 max-w-full xl:shrink-0 xl:ml-auto pl-1"
           style={{ color: 'var(--text-muted)' }}
         >
           <span className="inline-flex items-center gap-1.5">
@@ -326,7 +259,7 @@ export default function MatrixView({
                           : 'var(--surface-low)',
                         color: c.i === 3 ? 'var(--secondary)' : 'var(--text-muted)',
                       }}
-                      title={`[${c.o}] ${c.n} (${c.ratified} parties) — click to map`}
+                      title={`[${c.o}] ${c.n} (${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}) — click to map`}
                     >
                       <div className="matrix-th text-[11px] font-mono uppercase tracking-wide font-medium mx-auto">
                         {shortCode(c)}
@@ -360,9 +293,18 @@ export default function MatrixView({
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-headline text-sm font-semibold hover:underline truncate max-w-[160px]">
+                        <a
+                          href={`/state/${e.slug}/`}
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                            ev.preventDefault();
+                            onJumpEntity(e.idx);
+                          }}
+                          className="font-headline text-sm font-semibold hover:underline truncate max-w-[160px] text-inherit no-underline"
+                        >
                           {e.name}
-                        </span>
+                        </a>
                         <span
                           className="text-xs font-mono tabular-nums"
                           style={{ color: e.rank <= 2 ? 'var(--secondary)' : 'var(--text-muted)' }}

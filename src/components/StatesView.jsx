@@ -68,7 +68,14 @@ export default function StatesView({
       const items = domainAll.filter((c) => {
         const st = sel.s[c.i];
         if (convStatusFilter !== 'ALL' && st !== convStatusFilter) return false;
-        if (q && !c.n.toLowerCase().includes(q) && !c.c.toLowerCase().includes(q) && c.o.toLowerCase() !== q) {
+        if (
+          q &&
+          !c.n.toLowerCase().includes(q) &&
+          !c.title.toLowerCase().includes(q) &&
+          !c.rawName.toLowerCase().includes(q) &&
+          !c.c.toLowerCase().includes(q) &&
+          c.o.toLowerCase() !== q
+        ) {
           return false;
         }
         return true;
@@ -319,13 +326,17 @@ export default function StatesView({
                       ? `In force ${meta.inForce}`
                       : meta.adopted
                         ? meta.adopted
-                        : `${c.ratified} parties`;
+                        : `${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}`;
                     return (
-                      <button
-                        type="button"
+                      <a
                         key={c.i}
-                        onClick={() => onJumpConvention(c.i)}
-                        className="w-full text-left px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-colors cursor-pointer hover:bg-[var(--surface-low)]"
+                        href={`/treaty/${c.slug}/`}
+                        onClick={(ev) => {
+                          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                          ev.preventDefault();
+                          onJumpConvention(c.i);
+                        }}
+                        className="w-full text-left px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 transition-colors cursor-pointer hover:bg-[var(--surface-low)] no-underline text-inherit"
                         style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -372,7 +383,7 @@ export default function StatesView({
                             {dateStamp}
                           </span>
                         </div>
-                      </button>
+                      </a>
                     );
                   })}
                 </div>

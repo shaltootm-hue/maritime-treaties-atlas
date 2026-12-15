@@ -1,4 +1,6 @@
 import rawData from '../data/maritimeData.json';
+import treatyNames from '../data/treatyNames.json';
+import { formatShortDate } from './seoMeta';
 
 export const CATEGORIES = [
   'UN Law of the Sea',
@@ -24,17 +26,6 @@ export const TYPE_LABELS = {
   R: 'Regional Organization',
 };
 
-export const QUICK_MAP_CONVENTIONS = [
-  { idx: 0, label: 'UNCLOS 1982' },
-  { idx: 3, label: 'BBNJ High Seas 2023' },
-  { idx: 2, label: 'UN Fish Stocks 1995' },
-  { idx: 6, label: 'SOLAS 74' },
-  { idx: 32, label: 'MARPOL Annex VI' },
-  { idx: 61, label: 'Ballast Water 2004' },
-  { idx: 37, label: 'CLC 69 (80 Den.)' },
-  { idx: 63, label: 'Hong Kong Conv.' },
-];
-
 export const COMPARE_PRESETS = [
   { label: 'Major Flag States', names: ['Panama', 'Liberia', 'Marshall Islands', 'Singapore', 'Malta'] },
   { label: 'Top Ratifiers', names: ['France', 'Norway', 'Denmark', 'Netherlands (Kingdom of)', 'Sweden'] },
@@ -54,44 +45,85 @@ export const REGIONS = [
 export const META = {
   asOfIMO: rawData.asOfIMO,
   asOfUN: rawData.asOfUN,
-  updated: '9 December 2026',
+  asOfIMOShort: formatShortDate(rawData.asOfIMO),
+  asOfUNShort: formatShortDate(rawData.asOfUN),
+  dataDatesShort: `Data: IMO as at ${formatShortDate(rawData.asOfIMO)} · UN as at ${formatShortDate(rawData.asOfUN)}`,
+  citationText: `Maritime Treaties Atlas (2026), https://maritimetreaties.org, data as at ${rawData.asOfIMO} (IMO) and ${rawData.asOfUN} (UN).`,
 };
 
 export function toSlug(str) {
   return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }
 
+const LEGACY_STATE_SLUGS = {
+  't-rkiye': 'turkiye',
+};
+
+const treatyNamesByIndex = new Map(treatyNames.map((t) => [t.i, t]));
+if (
+  rawData.conventions.length !== 64 ||
+  treatyNames.length !== 64 ||
+  treatyNamesByIndex.size !== 64
+) {
+  throw new Error(
+    `Treaty join mismatch: maritimeData has ${rawData.conventions.length} conventions, treatyNames has ${treatyNames.length} (${treatyNamesByIndex.size} unique indices). Expected 64 ↔ 64.`
+  );
+}
+
+export const PARTY_ELIGIBLE_COUNT = rawData.entities.filter((e) => e.t !== 'A').length;
+
 export const CONVENTIONS = rawData.conventions.map((c) => {
+  const tn = treatyNamesByIndex.get(c.i);
+  if (!tn) {
+    throw new Error(`Missing treatyNames.json entry for convention index ${c.i}`);
+  }
   let ratified = 0;
   let denounced = 0;
   for (const e of rawData.entities) {
+    if (e.t === 'A') continue;
     const ch = e.s[c.i];
     if (ch === 'x') ratified++;
     else if (ch === 'd') denounced++;
   }
   return {
     ...c,
-    slug: toSlug(c.n),
+    rawName: c.n,
+    n: tn.short,
+    short: tn.short,
+    title: tn.title,
+    slug: tn.slug,
+    legacySlug: tn.legacySlug,
     ratified,
     denounced,
-    notParty: rawData.entities.length - ratified - denounced,
-    pct: (ratified / rawData.entities.length) * 100,
+    notParty: PARTY_ELIGIBLE_COUNT - ratified - denounced,
+    pct: (ratified / PARTY_ELIGIBLE_COUNT) * 100,
   };
 });
+
+export const QUICK_MAP_CONVENTIONS = [0, 3, 2, 6, 32, 61, 37, 63].map((idx) => ({
+  idx,
+  label: CONVENTIONS[idx].short,
+}));
 
 export function findConventionBySlug(slug) {
   if (!slug) return undefined;
   const s = slug.toLowerCase();
-  return CONVENTIONS.find((c) => c.slug === s || c.slug.startsWith(s));
+  return CONVENTIONS.find((c) => c.slug === s || c.legacySlug === s);
 }
 
 export function findEntityByQuery(name) {
   if (!name) return undefined;
   const s = name.toLowerCase();
-  return ENTITIES.find((e) => e.name.toLowerCase() === s || toSlug(e.name) === s);
+  const mapped = LEGACY_STATE_SLUGS[s] || s;
+  const folded = toSlug(name);
+  return ENTITIES.find(
+    (e) => e.name.toLowerCase() === s || e.slug === mapped || e.slug === folded
+  );
 }
 
 export const TOTAL_CONVS = CONVENTIONS.length;
@@ -113,6 +145,7 @@ export const ENTITIES = rawData.entities.map((e, idx) => {
   return {
     idx,
     name: e.n,
+    slug: toSlug(e.n),
     type: e.t,
     typeLabel: TYPE_LABELS[e.t],
     s: e.s,
@@ -333,7 +366,7 @@ function inferYearFromName(name) {
 export function getTreatyMetadata(conv) {
   const custom = TREATY_METADATA_OVERRIDES[conv.i];
   const year = inferYearFromName(conv.n);
-  const asOf = META.updated;
+  const asOf = conv.o === 'UN' ? META.asOfUN : META.asOfIMO;
   if (custom) {
     return {
       ...custom,
@@ -354,8 +387,8 @@ export function getTreatyMetadata(conv) {
     } within the ${conv.c} legal domain. Ratification and denunciation status reflects official depository records as of ${asOf}.`,
     provisions: [
       `Categorized under ${conv.c} across ${ENTITIES.length} tracked states, associate members, and regional integration organizations.`,
-      `Currently records ${conv.ratified} active contracting parties (${conv.pct.toFixed(1)}% global coverage)${
-        conv.denounced > 0 ? ` and ${conv.denounced} formal denunciations` : ''
+      `Currently records ${conv.ratified} active contracting ${conv.ratified === 1 ? 'party' : 'parties'} (${conv.pct.toFixed(1)}% global coverage)${
+        conv.denounced > 0 ? ` and ${conv.denounced} formal ${conv.denounced === 1 ? 'denunciation' : 'denunciations'}` : ''
       }.`,
     ],
     sourceLabel: conv.o === 'UN' ? 'UN Treaty Collection · Ch. XXI' : 'IMO Status of Treaties (x-Status.xlsx)',

@@ -12,6 +12,7 @@ import {
   CATEGORIES,
   CONVENTIONS,
   ENTITIES,
+  PARTY_ELIGIBLE_COUNT,
   TOTAL_CONVS,
   downloadCSV,
   getTreatyMetadata,
@@ -40,15 +41,23 @@ export default function ConventionsView({
   const sel = CONVENTIONS[selectedConvIdx] || CONVENTIONS[0];
   const meta = useMemo(() => getTreatyMetadata(sel), [sel]);
 
+  const assocApplied = useMemo(
+    () => ENTITIES.filter((e) => e.type === 'A' && e.s[sel.i] === 'x'),
+    [sel]
+  );
+
   const denouncingEntities = useMemo(
     () =>
-      ENTITIES.filter((e) => e.s[sel.i] === 'd').sort((a, b) => a.name.localeCompare(b.name)),
+      ENTITIES.filter((e) => e.type !== 'A' && e.s[sel.i] === 'd').sort((a, b) =>
+        a.name.localeCompare(b.name)
+      ),
     [sel]
   );
 
   const matchingEntities = useMemo(() => {
     const q = entitySearch.trim().toLowerCase();
     return ENTITIES.filter((e) => {
+      if (e.type === 'A') return false;
       const st = e.s[sel.i];
       if (entityStatus !== 'ALL' && st !== entityStatus) return false;
       if (q && !e.name.toLowerCase().includes(q)) return false;
@@ -88,7 +97,7 @@ export default function ConventionsView({
     meta.citation.startsWith(sel.o) ? meta.citation.replace(`${sel.o} · `, '') : meta.citation,
     meta.adopted ? (meta.adopted.startsWith('ADOPTED') ? meta.adopted : `Adopted ${meta.adopted}`) : null,
     meta.inForce ? `In Force ${meta.inForce}` : null,
-    `${sel.ratified} Parties`,
+    `${sel.ratified} ${sel.ratified === 1 ? 'Party' : 'Parties'}`,
   ].filter(Boolean);
 
   return (
@@ -214,7 +223,7 @@ export default function ConventionsView({
             />
           </div>
           <div className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-            {matchingEntities.length} of {ENTITIES.length} shown
+            {matchingEntities.length} of {PARTY_ELIGIBLE_COUNT} shown
           </div>
         </div>
       </aside>
@@ -236,8 +245,11 @@ export default function ConventionsView({
                 {sel.c}
               </div>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight text-balance">
-                {sel.n}
+                {sel.short}
               </h1>
+              <p className="text-sm sm:text-base leading-snug max-w-prose" style={{ color: 'var(--text-muted)' }}>
+                {sel.title}
+              </p>
               <div
                 className="text-xs font-mono uppercase tracking-wide leading-relaxed tabular-nums"
                 style={{ color: 'var(--text-muted)' }}
@@ -333,7 +345,7 @@ export default function ConventionsView({
                   {sel.denounced}
                 </span>
                 <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                  {((sel.denounced / ENTITIES.length) * 100).toFixed(1)}%
+                  {((sel.denounced / PARTY_ELIGIBLE_COUNT) * 100).toFixed(1)}%
                 </span>
               </div>
             </div>
@@ -344,11 +356,35 @@ export default function ConventionsView({
               <div className="flex items-baseline gap-2">
                 <span className="font-headline text-3xl font-bold tabular-nums">{sel.notParty}</span>
                 <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                  {((sel.notParty / ENTITIES.length) * 100).toFixed(1)}%
+                  {((sel.notParty / PARTY_ELIGIBLE_COUNT) * 100).toFixed(1)}%
                 </span>
               </div>
             </div>
           </div>
+
+          {assocApplied.length > 0 && (
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              <strong style={{ color: 'var(--text)' }}>Also applies to:</strong>{' '}
+              {assocApplied.map((e, idx) => (
+                <React.Fragment key={e.idx}>
+                  {idx > 0 && '; '}
+                  <a
+                    href={`/state/${e.slug}/`}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                      ev.preventDefault();
+                      onJumpEntity(e.idx);
+                    }}
+                    className="underline underline-offset-4 hover:opacity-80"
+                    style={{ color: 'var(--primary)' }}
+                  >
+                    {e.name}
+                  </a>
+                </React.Fragment>
+              ))}{' '}
+              (IMO Associate {assocApplied.length === 1 ? 'Member' : 'Members'}).
+            </p>
+          )}
 
           {/* Proportion Bar */}
           <div className="space-y-1.5">
@@ -358,11 +394,11 @@ export default function ConventionsView({
             >
               <div
                 className="h-full"
-                style={{ width: `${(sel.ratified / ENTITIES.length) * 100}%`, backgroundColor: 'var(--primary-container)' }}
+                style={{ width: `${(sel.ratified / PARTY_ELIGIBLE_COUNT) * 100}%`, backgroundColor: 'var(--primary-container)' }}
               />
               <div
                 className="h-full"
-                style={{ width: `${(sel.denounced / ENTITIES.length) * 100}%`, backgroundColor: 'var(--accent)' }}
+                style={{ width: `${(sel.denounced / PARTY_ELIGIBLE_COUNT) * 100}%`, backgroundColor: 'var(--accent)' }}
               />
             </div>
             <div
@@ -370,7 +406,7 @@ export default function ConventionsView({
               style={{ color: 'var(--text-muted)' }}
             >
               <span>DEPOSITORY RECORD AS OF {meta.asOf.toUpperCase()}</span>
-              <span className="tabular-nums">{ENTITIES.length} TRACKED ENTITIES</span>
+              <span className="tabular-nums">{PARTY_ELIGIBLE_COUNT} STATES &amp; REGIONAL ORGS</span>
             </div>
           </div>
         </section>
@@ -387,7 +423,7 @@ export default function ConventionsView({
 
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                ['ALL', `All (${ENTITIES.length})`],
+                ['ALL', `All (${PARTY_ELIGIBLE_COUNT})`],
                 ['x', `Parties (${sel.ratified})`],
                 ['d', `Denounced (${sel.denounced})`],
                 ['.', `Non-Parties (${sel.notParty})`],
@@ -458,16 +494,18 @@ export default function ConventionsView({
                         style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}
                       >
                         <td className="px-5 py-3 font-headline text-sm sm:text-base font-semibold">
-                          <button
-                            type="button"
+                          <a
+                            href={`/state/${e.slug}/`}
                             onClick={(ev) => {
                               ev.stopPropagation();
+                              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                              ev.preventDefault();
                               onJumpEntity(e.idx);
                             }}
-                            className="text-left hover:underline cursor-pointer"
+                            className="text-left hover:underline cursor-pointer text-inherit no-underline"
                           >
                             {e.name}
-                          </button>
+                          </a>
                         </td>
                         <td
                           className="px-3 py-3 text-xs font-mono hidden sm:table-cell"
@@ -536,11 +574,15 @@ export default function ConventionsView({
               </p>
               <div className="flex flex-wrap gap-2">
                 {denouncingEntities.map((e) => (
-                  <button
-                    type="button"
+                  <a
                     key={e.idx}
-                    onClick={() => onJumpEntity(e.idx)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-colors hover:opacity-80"
+                    href={`/state/${e.slug}/`}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                      ev.preventDefault();
+                      onJumpEntity(e.idx);
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-colors hover:opacity-80 no-underline"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       borderColor: 'color-mix(in oklab, var(--accent) 35%, transparent)',
@@ -548,7 +590,7 @@ export default function ConventionsView({
                     }}
                   >
                     {e.name}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>

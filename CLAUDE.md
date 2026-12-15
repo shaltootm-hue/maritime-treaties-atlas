@@ -25,6 +25,7 @@ The owner has no coding background: explain changes in plain language in every P
 - Never commit downloaded official source files (spreadsheets, PDFs), secrets or tokens.
 - Data refreshes arrive as pull requests with a changes report; never commit data straight to `main`.
 - Every figure shown should carry its source and "as of" date.
+- Treaty display names live in `src/data/treatyNames.json` and are owner-approved; do not change them without the owner's OK.
 
 ## Writing rules for public text
 - Plain, neutral language. No legal advice; point to the depositary for authoritative status.
@@ -32,5 +33,4 @@ The owner has no coding background: explain changes in plain language in every P
 - Use correct instrument names and dates (e.g. "BBNJ Agreement (2023)", in force 2026).
 
 ## Tech
-Vite 6 + React 19 + Tailwind CSS v4. `worker/index.js` (redirects + headers) in front of static assets
-(`wrangler.jsonc`). Data: `src/data/maritimeData.json` built by `scripts/update_data.py`.
+Vite 6 + React 19 + Tailwind CSS v4. `scripts/prerender.mjs` generates 271 static HTML pages and `dist/sitemap.xml` after `vite build`. `worker/index.js` (redirects, 404s + headers) in front of static assets (`wrangler.jsonc`). Data: `src/data/maritimeData.json` built by `scripts/update_data.py`, joined by index with `src/data/treatyNames.json`.
