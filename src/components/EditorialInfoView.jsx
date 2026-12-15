@@ -246,6 +246,18 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 treaty statuses change continuously, please verify critical standings directly against the official
                 depositary.
               </p>
+              <p>
+                To report an error, email{' '}
+                <a
+                  href="mailto:corrections@maritimetreaties.org"
+                  className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  corrections@maritimetreaties.org
+                </a>{' '}
+                with the source (depositary notification or official page). The official depositary record always
+                prevails.
+              </p>
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
@@ -323,6 +335,22 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 The Maritime Treaties Atlas does not require user accounts, does not sell personal data, and does not
                 use third-party advertising trackers. Standard, privacy-respecting web analytics may be used solely to
                 monitor site performance and uptime.
+              </p>
+            </section>
+
+            <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">6. Corrections</h2>
+              <p>
+                To report an error, email{' '}
+                <a
+                  href="mailto:corrections@maritimetreaties.org"
+                  className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  corrections@maritimetreaties.org
+                </a>{' '}
+                with the source (depositary notification or official page). The official depositary record always
+                prevails.
               </p>
             </section>
           </>

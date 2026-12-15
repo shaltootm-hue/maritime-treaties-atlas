@@ -445,6 +445,7 @@ function renderMethodologyBody() {
   <section style="margin-bottom:1.5rem;">
     <h2 style="font-size:1.25rem;font-weight:700;">Updates &amp; Corrections</h2>
     <p>Data as at ${escapeHtml(asOfIMO)} (IMO) and ${escapeHtml(asOfUN)} (UN). Because treaty statuses change continuously, please verify critical standings directly against the official depositary.</p>
+    <p>To report an error, email <a href="mailto:corrections@maritimetreaties.org" style="color:var(--primary);text-decoration:underline;">corrections@maritimetreaties.org</a> with the source (depositary notification or official page). The official depositary record always prevails.</p>
   </section>
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;">Suggested Citation</h2>
@@ -473,9 +474,13 @@ function renderLegalBody() {
     <h2 style="font-size:1.25rem;font-weight:700;">4. Open Data &amp; Attribution</h2>
     <p>Underlying treaty ratification facts are matters of public international record. Suggested attribution: <code>Maritime Treaties Atlas (2026), https://maritimetreaties.org, data as at ${escapeHtml(asOfIMO)} (IMO) and ${escapeHtml(asOfUN)} (UN).</code></p>
   </section>
-  <section>
+  <section style="margin-bottom:1.5rem;">
     <h2 style="font-size:1.25rem;font-weight:700;">5. Privacy Notice</h2>
     <p>The Maritime Treaties Atlas does not require user accounts, does not sell personal data, and does not use third-party advertising trackers.</p>
+  </section>
+  <section>
+    <h2 style="font-size:1.25rem;font-weight:700;">6. Corrections</h2>
+    <p>To report an error, email <a href="mailto:corrections@maritimetreaties.org" style="color:var(--primary);text-decoration:underline;">corrections@maritimetreaties.org</a> with the source (depositary notification or official page). The official depositary record always prevails.</p>
   </section>
 </article>`;
 }
