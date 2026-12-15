@@ -72,12 +72,15 @@ if (
   );
 }
 
+const PARTY_ELIGIBLE_COUNT = maritimeData.entities.filter((e) => e.t !== 'A').length;
+
 const CONVENTIONS = maritimeData.conventions.map((c) => {
   const tn = treatyNamesByIndex.get(c.i);
   if (!tn) throw new Error(`Missing treatyNames entry for index ${c.i}`);
   let ratified = 0;
   let denounced = 0;
   for (const e of maritimeData.entities) {
+    if (e.t === 'A') continue;
     const ch = e.s[c.i];
     if (ch === 'x') ratified++;
     else if (ch === 'd') denounced++;
@@ -90,7 +93,7 @@ const CONVENTIONS = maritimeData.conventions.map((c) => {
     legacySlug: tn.legacySlug,
     ratified,
     denounced,
-    notParty: maritimeData.entities.length - ratified - denounced,
+    notParty: PARTY_ELIGIBLE_COUNT - ratified - denounced,
   };
 });
 
@@ -302,9 +305,16 @@ function renderStateBody(ent) {
 }
 
 function renderTreatyBody(conv) {
-  const parties = ENTITIES.filter((e) => e.s[conv.i] === 'x').sort((a, b) => a.name.localeCompare(b.name));
-  const denounced = ENTITIES.filter((e) => e.s[conv.i] === 'd').sort((a, b) => a.name.localeCompare(b.name));
-  const nonParties = ENTITIES.filter((e) => e.s[conv.i] === '.').sort((a, b) => a.name.localeCompare(b.name));
+  const parties = ENTITIES.filter((e) => e.type !== 'A' && e.s[conv.i] === 'x').sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+  const denounced = ENTITIES.filter((e) => e.type !== 'A' && e.s[conv.i] === 'd').sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+  const nonParties = ENTITIES.filter((e) => e.type !== 'A' && e.s[conv.i] === '.').sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+  const assocApplied = ENTITIES.filter((e) => e.type === 'A' && e.s[conv.i] === 'x');
 
   const renderStateLinks = (list) =>
     `<ul style="display:flex;flex-wrap:wrap;gap:0.5rem 1rem;list-style:none;padding:0;margin:0.5rem 0 1.5rem;">${list
@@ -315,6 +325,13 @@ function renderTreatyBody(conv) {
     conv.o === 'UN'
       ? `UN Treaty Collection, as at ${asOfUN}`
       : `IMO Status of Treaties, as at ${asOfIMO}`;
+
+  const assocLine =
+    assocApplied.length > 0
+      ? `<p style="margin:0 0 1.25rem;"><strong>Also applies to:</strong> ${assocApplied
+          .map((e) => `<a href="/state/${e.slug}/" style="color:var(--primary);text-decoration:underline;">${escapeHtml(e.name)}</a>`)
+          .join('; ')} (IMO Associate ${assocApplied.length === 1 ? 'Member' : 'Members'}).</p>`
+      : '';
 
   const denouncedSection =
     denounced.length > 0
@@ -332,7 +349,8 @@ function renderTreatyBody(conv) {
   <h1 style="font-size:2rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(conv.short)}</h1>
   <p style="margin:0 0 0.75rem;color:var(--text-muted);">${escapeHtml(conv.title)}</p>
   <p style="margin:0 0 0.5rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(conv.c)} · ${escapeHtml(conv.o)}</p>
-  <p style="margin:0 0 1.5rem;">${conv.ratified} ${conv.ratified === 1 ? 'party' : 'parties'}, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${ENTITIES.length} States and entities tracked).</p>
+  <p style="margin:0 0 1rem;">${conv.ratified} ${conv.ratified === 1 ? 'party' : 'parties'}, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${PARTY_ELIGIBLE_COUNT} States and regional organizations tracked).</p>
+  ${assocLine}
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;margin:1.5rem 0 0.5rem;">Parties (${parties.length})</h2>
     ${parties.length > 0 ? renderStateLinks(parties) : '<p style="color:var(--text-muted);">No parties recorded.</p>'}

@@ -5,6 +5,7 @@ import {
   CAT_COLORS,
   CONVENTIONS,
   ENTITIES,
+  PARTY_ELIGIBLE_COUNT,
   QUICK_MAP_CONVENTIONS,
   REGIONS,
   TOTAL_CONVS,
@@ -744,14 +745,14 @@ export default function WorldMapView({
                   <div
                     className="h-full"
                     style={{
-                      width: `${(currentConv.ratified / ENTITIES.length) * 100}%`,
+                      width: `${(currentConv.ratified / PARTY_ELIGIBLE_COUNT) * 100}%`,
                       backgroundColor: 'var(--primary-container)',
                     }}
                   />
                   <div
                     className="h-full"
                     style={{
-                      width: `${(currentConv.denounced / ENTITIES.length) * 100}%`,
+                      width: `${(currentConv.denounced / PARTY_ELIGIBLE_COUNT) * 100}%`,
                       backgroundColor: 'var(--accent)',
                     }}
                   />

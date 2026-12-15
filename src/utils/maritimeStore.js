@@ -75,6 +75,8 @@ if (
   );
 }
 
+export const PARTY_ELIGIBLE_COUNT = rawData.entities.filter((e) => e.t !== 'A').length;
+
 export const CONVENTIONS = rawData.conventions.map((c) => {
   const tn = treatyNamesByIndex.get(c.i);
   if (!tn) {
@@ -83,6 +85,7 @@ export const CONVENTIONS = rawData.conventions.map((c) => {
   let ratified = 0;
   let denounced = 0;
   for (const e of rawData.entities) {
+    if (e.t === 'A') continue;
     const ch = e.s[c.i];
     if (ch === 'x') ratified++;
     else if (ch === 'd') denounced++;
@@ -97,8 +100,8 @@ export const CONVENTIONS = rawData.conventions.map((c) => {
     legacySlug: tn.legacySlug,
     ratified,
     denounced,
-    notParty: rawData.entities.length - ratified - denounced,
-    pct: (ratified / rawData.entities.length) * 100,
+    notParty: PARTY_ELIGIBLE_COUNT - ratified - denounced,
+    pct: (ratified / PARTY_ELIGIBLE_COUNT) * 100,
   };
 });
 
