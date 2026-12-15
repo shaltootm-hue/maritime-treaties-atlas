@@ -298,7 +298,6 @@ function renderStateBody(ent) {
     </tbody>
   </table>
   <p style="margin-top:1.5rem;font-size:0.875rem;color:var(--text-muted);">IMO Status of Treaties, as at ${escapeHtml(asOfIMO)} · UN Treaty Collection, as at ${escapeHtml(asOfUN)}</p>
-  <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--text-muted);">Not legal advice. The depositary record prevails.</p>
 </article>`;
 }
 
@@ -346,7 +345,6 @@ function renderTreatyBody(conv) {
     </details>
   </section>
   <p style="margin-top:1.5rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(sourceLine)}</p>
-  <p style="margin-top:0.25rem;font-size:0.875rem;color:var(--text-muted);">Not legal advice. The depositary record prevails.</p>
 </article>`;
 }
 
