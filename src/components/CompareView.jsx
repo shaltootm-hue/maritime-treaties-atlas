@@ -258,11 +258,15 @@ export default function CompareView({
         {selected.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             {selected.map((e) => (
-              <button
-                type="button"
+              <a
                 key={e.idx}
-                onClick={() => onJumpEntity && onJumpEntity(e.idx)}
-                className="folio-card text-left p-4 flex flex-col gap-1 cursor-pointer transition-colors hover:border-[var(--primary)]"
+                href={`/state/${e.slug}/`}
+                onClick={(ev) => {
+                  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                  ev.preventDefault();
+                  if (onJumpEntity) onJumpEntity(e.idx);
+                }}
+                className="folio-card text-left p-4 flex flex-col gap-1 cursor-pointer transition-colors hover:border-[var(--primary)] no-underline text-inherit"
                 title={`Open ${e.name} full dossier`}
               >
                 <span
@@ -279,7 +283,7 @@ export default function CompareView({
                     {e.pct.toFixed(1)}%
                   </span>
                 </div>
-              </button>
+              </a>
             ))}
 
             <div
@@ -476,10 +480,14 @@ export default function CompareView({
                                   : 'var(--surface)',
                               }}
                             >
-                              <button
-                                type="button"
-                                onClick={() => onJumpConvention && onJumpConvention(c.i)}
-                                className="text-left group cursor-pointer block w-full"
+                              <a
+                                href={`/treaty/${c.slug}/`}
+                                onClick={(ev) => {
+                                  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                                  ev.preventDefault();
+                                  if (onJumpConvention) onJumpConvention(c.i);
+                                }}
+                                className="text-left group cursor-pointer block w-full no-underline text-inherit"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   <AgencyBadge org={c.o} />
@@ -494,7 +502,7 @@ export default function CompareView({
                                   {dateStamp}
                                   {isDivergent ? ' · Divergent' : ''}
                                 </div>
-                              </button>
+                              </a>
                             </td>
                             {selected.map((e) => {
                               const st = e.s[c.i];

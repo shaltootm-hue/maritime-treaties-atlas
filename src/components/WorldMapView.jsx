@@ -803,10 +803,14 @@ export default function WorldMapView({
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenFullState(selectedEntity.idx)}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-colors hover:opacity-85"
+                  <a
+                    href={`/state/${selectedEntity.slug}/`}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                      ev.preventDefault();
+                      onOpenFullState(selectedEntity.idx);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-xs font-bold border shrink-0 cursor-pointer transition-colors hover:opacity-85 no-underline"
                     style={{
                       backgroundColor: 'var(--surface-low)',
                       borderColor: 'var(--border)',
@@ -814,7 +818,7 @@ export default function WorldMapView({
                     }}
                   >
                     Full Profile →
-                  </button>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setMapEntityIdx(null)}

@@ -293,9 +293,18 @@ export default function MatrixView({
                       }}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-headline text-sm font-semibold hover:underline truncate max-w-[160px]">
+                        <a
+                          href={`/state/${e.slug}/`}
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                            ev.preventDefault();
+                            onJumpEntity(e.idx);
+                          }}
+                          className="font-headline text-sm font-semibold hover:underline truncate max-w-[160px] text-inherit no-underline"
+                        >
                           {e.name}
-                        </span>
+                        </a>
                         <span
                           className="text-xs font-mono tabular-nums"
                           style={{ color: e.rank <= 2 ? 'var(--secondary)' : 'var(--text-muted)' }}

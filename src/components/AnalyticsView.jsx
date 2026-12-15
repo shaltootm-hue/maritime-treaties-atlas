@@ -422,15 +422,19 @@ export default function AnalyticsView({
           </div>
           <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
             {queryMatches.map((e) => (
-              <button
-                type="button"
+              <a
                 key={e.idx}
-                onClick={() => onJumpEntity(e.idx)}
-                className="px-3.5 py-1.5 rounded-lg text-sm border cursor-pointer transition-colors hover:border-[var(--primary)]"
+                href={`/state/${e.slug}/`}
+                onClick={(ev) => {
+                  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                  ev.preventDefault();
+                  onJumpEntity(e.idx);
+                }}
+                className="px-3.5 py-1.5 rounded-lg text-sm border cursor-pointer transition-colors hover:border-[var(--primary)] no-underline"
                 style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               >
                 {e.name}
-              </button>
+              </a>
             ))}
             {queryMatches.length === 0 && (
               <span className="text-sm font-mono" style={{ color: 'var(--text-muted)' }}>

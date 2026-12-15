@@ -479,9 +479,37 @@ function renderLegalBody() {
 </article>`;
 }
 
+const FEATURED_HOME_TREATY_INDICES = [0, 3, 6, 32, 18, 20, 61, 63];
+
+function renderHomeBody() {
+  const featuredLinks = FEATURED_HOME_TREATY_INDICES.map((idx) => CONVENTIONS[idx])
+    .filter(Boolean)
+    .map(
+      (c) =>
+        `<li><a href="/treaty/${c.slug}/" style="color:var(--primary);text-decoration:underline;font-weight:600;">${escapeHtml(c.short)}</a> <span style="font-size:0.875rem;color:var(--text-muted);">(${c.ratified} parties)</span></li>`
+    )
+    .join('\n');
+
+  return `
+<article>
+  <h1 style="font-size:2rem;font-weight:700;margin:0 0 0.75rem;">Maritime Treaties Atlas</h1>
+  <p style="margin:0 0 1.25rem;">Independent, open-access reference archive mapping and comparing ratification and denunciation status across 64 international maritime treaties (60 IMO instruments and 4 UN Law of the Sea agreements) and 201 States and entities.</p>
+  <p style="margin:0 0 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;">
+    <a href="/states/" style="color:var(--primary);font-weight:700;text-decoration:underline;">Browse all 201 States and entities</a>
+    <a href="/treaties/" style="color:var(--primary);font-weight:700;text-decoration:underline;">Browse all 64 maritime treaties</a>
+  </p>
+  <section>
+    <h2 style="font-size:1.25rem;font-weight:700;margin:0 0 0.5rem;">Key maritime treaties</h2>
+    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.5rem;">
+      ${featuredLinks}
+    </ul>
+  </section>
+</article>`;
+}
+
 let generatedCount = 0;
 
-// Home page (dist/index.html) with Dataset JSON-LD
+// Home page (dist/index.html) with Dataset JSON-LD and crawlable links
 writeHtmlFile(
   'index.html',
   renderPage({
@@ -489,6 +517,7 @@ writeHtmlFile(
     description: HOME_DESCRIPTION,
     canonicalPath: '/',
     jsonLd: buildHomeDatasetJsonLd(),
+    bodyHtml: renderShell(renderHomeBody()),
   })
 );
 generatedCount++;

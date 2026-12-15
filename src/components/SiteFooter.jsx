@@ -2,9 +2,9 @@ import React from 'react';
 import { META } from '../utils/maritimeStore';
 
 const FOOTER_LINKS = [
-  { id: 'about', label: 'About', href: '?view=about' },
-  { id: 'methodology', label: 'Methodology', href: '?view=methodology' },
-  { id: 'legal', label: 'Legal Notice', href: '?view=legal' },
+  { id: 'about', label: 'About', href: '/about/' },
+  { id: 'methodology', label: 'Methodology', href: '/methodology/' },
+  { id: 'legal', label: 'Legal Notice', href: '/legal/' },
 ];
 
 export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = false }) {

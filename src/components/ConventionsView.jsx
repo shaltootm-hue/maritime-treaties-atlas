@@ -461,16 +461,18 @@ export default function ConventionsView({
                         style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}
                       >
                         <td className="px-5 py-3 font-headline text-sm sm:text-base font-semibold">
-                          <button
-                            type="button"
+                          <a
+                            href={`/state/${e.slug}/`}
                             onClick={(ev) => {
                               ev.stopPropagation();
+                              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                              ev.preventDefault();
                               onJumpEntity(e.idx);
                             }}
-                            className="text-left hover:underline cursor-pointer"
+                            className="text-left hover:underline cursor-pointer text-inherit no-underline"
                           >
                             {e.name}
-                          </button>
+                          </a>
                         </td>
                         <td
                           className="px-3 py-3 text-xs font-mono hidden sm:table-cell"
@@ -539,11 +541,15 @@ export default function ConventionsView({
               </p>
               <div className="flex flex-wrap gap-2">
                 {denouncingEntities.map((e) => (
-                  <button
-                    type="button"
+                  <a
                     key={e.idx}
-                    onClick={() => onJumpEntity(e.idx)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-colors hover:opacity-80"
+                    href={`/state/${e.slug}/`}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+                      ev.preventDefault();
+                      onJumpEntity(e.idx);
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-colors hover:opacity-80 no-underline"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       borderColor: 'color-mix(in oklab, var(--accent) 35%, transparent)',
@@ -551,7 +557,7 @@ export default function ConventionsView({
                     }}
                   >
                     {e.name}
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
