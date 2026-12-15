@@ -32,7 +32,8 @@ jobs:
         run: |
           python3 scripts/update_data.py \
             --xlsx-url "$XLSX_URL" \
-            --unmatched-out /tmp/unmatched_un.json
+            --unmatched-out /tmp/unmatched_un.json \
+            --audit-out /tmp/audit_counts.json
 
       - name: Check for dataset changes and build report
         id: diff
@@ -55,6 +56,7 @@ jobs:
             /tmp/maritimeData.old.json \
             src/data/maritimeData.json \
             --unmatched /tmp/unmatched_un.json \
+            --audit /tmp/audit_counts.json \
             > /tmp/data_update_report.md
 
           cat /tmp/data_update_report.md

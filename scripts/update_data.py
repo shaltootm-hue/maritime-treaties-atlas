@@ -219,10 +219,12 @@ def clean_html(s: str) -> str:
     return re.sub(r"\s+", " ", htmllib.unescape(s)).strip()
 
 
-def fetch_un_parties(url: str) -> set[str]:
+def fetch_un_parties(url: str) -> tuple[set[str], int | None]:
     req = urllib.request.Request(url, headers={"User-Agent": "MaritimeTreatiesAtlas/1.0"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         raw = resp.read().decode("utf-8", errors="ignore")
+    pub_m = re.search(r"Parties\s*:\s*(\d+)", raw, re.I)
+    published_parties = int(pub_m.group(1)) if pub_m else None
     m = re.search(r'<table[^>]*id="[^"]*tblgrid[^"]*"[^>]*>(.*?)</table>', raw, re.S | re.I)
     if not m:
         raise RuntimeError(f"Could not locate participant table at {url}")
@@ -232,7 +234,7 @@ def fetch_un_parties(url: str) -> set[str]:
         cols = [clean_html(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S | re.I)]
         if len(cols) >= 3 and cols[0] and cols[-1]:
             parties.add(cols[0])
-    return parties
+    return parties, published_parties
 
 
 def parse_args():
@@ -254,6 +256,11 @@ def parse_args():
         "--unmatched-out",
         metavar="PATH",
         help="Optional path to write unmatched UN party names as JSON.",
+    )
+    parser.add_argument(
+        "--audit-out",
+        metavar="PATH",
+        help="Optional path to write IMO/UN published-vs-parsed party count audit JSON.",
     )
     return parser.parse_args()
 
@@ -289,9 +296,10 @@ def main():
 
     un_convs = []
     un_party_sets = []
+    un_audit = []
     unmatched = []
     for idx, (title, url) in enumerate(UN_TREATIES):
-        raw_parties = fetch_un_parties(url)
+        raw_parties, published_parties = fetch_un_parties(url)
         matched = set()
         for p in sorted(raw_parties):
             k = p.lower()
@@ -303,11 +311,47 @@ def main():
                 unmatched.append({"treaty": title, "name": p})
         un_convs.append({"i": idx, "n": title, "c": "UN Law of the Sea", "o": "UN"})
         un_party_sets.append(matched)
-        print(f"Loaded {title}: {len(matched)} parties")
+        un_audit.append(
+            {
+                "i": idx,
+                "name": title,
+                "published_parties": published_parties,
+                "parsed_rows": len(raw_parties),
+                "matched_parties": len(matched),
+            }
+        )
+        print(f"Loaded {title}: {len(matched)} parties (UNTC published: {published_parties})")
 
     if args.unmatched_out:
         with open(args.unmatched_out, "w", encoding="utf-8") as uf:
             json.dump(unmatched, uf, indent=2)
+
+    if args.audit_out:
+        imo_audit = []
+        for offset, cname in enumerate(imo_convs):
+            states_x = sum(1 for e in imo_entities if e["t"] == "S" and e["s"][offset] == "x")
+            eu_x = sum(1 for e in imo_entities if e["t"] == "R" and e["s"][offset] == "x")
+            assoc_x = sum(1 for e in imo_entities if e["t"] == "A" and e["s"][offset] == "x")
+            den_sr = sum(1 for e in imo_entities if e["t"] != "A" and e["s"][offset] == "d")
+            imo_audit.append(
+                {
+                    "i": offset + len(un_convs),
+                    "name": cname,
+                    "imo_states_rows": states_x,
+                    "eu_rows": eu_x,
+                    "assoc_rows": assoc_x,
+                    "denounced_sr": den_sr,
+                }
+            )
+        audit_payload = {
+            "asOfIMO": as_of_imo,
+            "asOfUN": datetime.date.today().strftime("%-d %B %Y"),
+            "imo_workbook_has_summary_counts": False,
+            "imo_counts": imo_audit,
+            "un_counts": un_audit,
+        }
+        with open(args.audit_out, "w", encoding="utf-8") as af:
+            json.dump(audit_payload, af, indent=2)
 
     merged_convs = un_convs + [
         {"i": i + len(un_convs), "n": n, "c": classify_imo(n), "o": "IMO"}
