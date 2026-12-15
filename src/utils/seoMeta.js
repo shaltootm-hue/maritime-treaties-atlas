@@ -108,7 +108,7 @@ export function getTreatyDescription(conv, asOfIMO, asOfUN) {
     conv.denounced > 0
       ? ` ${conv.denounced} ${pluralize(conv.denounced, 'denunciation', 'denunciations')}.`
       : '';
-  const suffix = `. ${conv.ratified} ${pluralize(conv.ratified, 'party', 'parties')} among the 201 States and entities tracked.${denouncedClause} Source: ${source}.`;
+  const suffix = `. ${conv.ratified} ${pluralize(conv.ratified, 'party', 'parties')} among the 198 States and regional organizations tracked.${denouncedClause} Source: ${source}.`;
 
   let titlePart = conv.title;
   if (titlePart.length + suffix.length > 300) {
