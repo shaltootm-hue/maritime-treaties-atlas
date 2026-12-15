@@ -26,6 +26,22 @@ function validateTreatyDataPlugin() {
         }
         slugs.add(tn.slug);
       }
+      const stateSlugs = new Set();
+      for (const e of maritimeData.entities) {
+        const s = String(e.n)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        if (!s || stateSlugs.has(s)) {
+          throw new Error(`State slug check failed: invalid or duplicate slug "${s}" for "${e.n}"`);
+        }
+        stateSlugs.add(s);
+      }
+      if (stateSlugs.size !== 201) {
+        throw new Error(`State slug check failed: expected 201 unique state slugs, got ${stateSlugs.size}`);
+      }
     },
   };
 }

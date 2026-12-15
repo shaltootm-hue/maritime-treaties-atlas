@@ -49,10 +49,16 @@ export const META = {
 
 export function toSlug(str) {
   return String(str)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }
+
+const LEGACY_STATE_SLUGS = {
+  't-rkiye': 'turkiye',
+};
 
 const treatyNamesByIndex = new Map(treatyNames.map((t) => [t.i, t]));
 if (
@@ -100,13 +106,17 @@ export const QUICK_MAP_CONVENTIONS = [0, 3, 2, 6, 32, 61, 37, 63].map((idx) => (
 export function findConventionBySlug(slug) {
   if (!slug) return undefined;
   const s = slug.toLowerCase();
-  return CONVENTIONS.find((c) => c.slug === s || c.slug.startsWith(s));
+  return CONVENTIONS.find((c) => c.slug === s || c.legacySlug === s);
 }
 
 export function findEntityByQuery(name) {
   if (!name) return undefined;
   const s = name.toLowerCase();
-  return ENTITIES.find((e) => e.name.toLowerCase() === s || toSlug(e.name) === s);
+  const mapped = LEGACY_STATE_SLUGS[s] || s;
+  const folded = toSlug(name);
+  return ENTITIES.find(
+    (e) => e.name.toLowerCase() === s || e.slug === mapped || e.slug === folded
+  );
 }
 
 export const TOTAL_CONVS = CONVENTIONS.length;
@@ -128,6 +138,7 @@ export const ENTITIES = rawData.entities.map((e, idx) => {
   return {
     idx,
     name: e.n,
+    slug: toSlug(e.n),
     type: e.t,
     typeLabel: TYPE_LABELS[e.t],
     s: e.s,
