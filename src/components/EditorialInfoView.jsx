@@ -152,6 +152,32 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 maritime administration, or third-party organization.
               </p>
             </section>
+
+            <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">Who runs this site</h2>
+              <p>
+                The Maritime Treaties Atlas is a personal project by Mohamed Shaltoot (LinkedIn:{' '}
+                <a
+                  href="https://www.linkedin.com/in/shaltootm/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  https://www.linkedin.com/in/shaltootm/
+                </a>
+                ). It is not funded by anyone and is not affiliated with any organization.
+              </p>
+            </section>
+
+            <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
+              <h2 className="font-headline text-xl sm:text-2xl font-bold">How this site was built</h2>
+              <p>
+                The site was developed with the help of AI tools. Decisions, sources and corrections are the
+                owner&apos;s. All treaty data comes from the official depositary records of the IMO and the United
+                Nations, not from the AI.
+              </p>
+            </section>
           </>
         )}
 

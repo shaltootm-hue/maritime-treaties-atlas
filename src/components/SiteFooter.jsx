@@ -27,8 +27,16 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
             Maritime Treaties Atlas
           </div>
           <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            Independent open-source database for international law of the sea · Not affiliated with IMO, UN, or any
-            government organization.
+            Independent{' '}
+            <a
+              href="https://github.com/shaltootm-hue/maritime-treaties-atlas"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+            >
+              open-source
+            </a>{' '}
+            database for international law of the sea · Not affiliated with IMO, UN, or any government organization.
           </p>
         </div>
 
@@ -67,6 +75,18 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
                 </React.Fragment>
               );
             })}
+            <span aria-hidden="true" style={{ color: 'var(--border)' }}>
+              ·
+            </span>
+            <a
+              href="https://sarglobe.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline underline-offset-4 transition-colors"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Sister site: SAR Globe (sarglobe.org)
+            </a>
           </nav>
 
           <div

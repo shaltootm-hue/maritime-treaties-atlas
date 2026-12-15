@@ -57,7 +57,7 @@ const INFO_VIEW_TITLES = {
 
 const QUICK_JUMPS = [
   { label: 'UNCLOS 1982', type: 'treaty', convIdx: 0 },
-  { label: 'BBNJ 2026', type: 'treaty', convIdx: 3 },
+  { label: 'BBNJ', type: 'treaty', convIdx: 3 },
   { label: 'SOLAS', type: 'treaty', convIdx: 6 },
   { label: 'Norway', type: 'state', name: 'Norway' },
   { label: 'Panama', type: 'state', name: 'Panama' },
@@ -343,7 +343,16 @@ export default function App() {
               style={{ backgroundColor: '#C85A32' }}
             />
             <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase truncate">
-              Updated {META.updated} · Independent Open-Source Archive
+              Updated {META.updated} · Independent{' '}
+              <a
+                href="https://github.com/shaltootm-hue/maritime-treaties-atlas"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:opacity-80 transition-opacity"
+              >
+                Open-Source
+              </a>{' '}
+              Archive
             </span>
           </div>
           <div className="hidden md:flex items-center gap-3 font-mono text-xs opacity-90 shrink-0">
@@ -587,7 +596,8 @@ export default function App() {
 
                 <p className="text-base sm:text-lg leading-relaxed max-w-prose" style={{ color: 'var(--text-muted)' }}>
                   Uniting all <strong>{imoCount} IMO Conventions</strong> with <strong>UNCLOS 1982</strong> and the{' '}
-                  <strong>2026 BBNJ High Seas Treaty</strong> across <strong>{ENTITIES.length} states and entities</strong>.
+                  <strong>BBNJ High Seas Agreement (2023, in force 2026)</strong> across{' '}
+                  <strong>{ENTITIES.length} states and entities</strong>.
                 </p>
 
                 {/* Universal Lookup Module */}
