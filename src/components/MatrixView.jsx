@@ -187,7 +187,7 @@ export default function MatrixView({
 
         {/* Legend + Dimensions */}
         <div
-          className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs shrink-0 ml-auto pl-1"
+          className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs min-w-0 max-w-full xl:shrink-0 xl:ml-auto pl-1"
           style={{ color: 'var(--text-muted)' }}
         >
           <span className="inline-flex items-center gap-1.5">
