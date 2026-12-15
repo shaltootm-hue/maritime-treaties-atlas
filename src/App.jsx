@@ -420,7 +420,7 @@ export default function App() {
               style={{ backgroundColor: '#C85A32' }}
             />
             <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase truncate">
-              Updated {META.updated} · Independent{' '}
+              {META.dataDatesShort} · Independent{' '}
               <a
                 href="https://github.com/shaltootm-hue/maritime-treaties-atlas"
                 target="_blank"

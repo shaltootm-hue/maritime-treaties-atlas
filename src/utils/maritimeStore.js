@@ -1,5 +1,6 @@
 import rawData from '../data/maritimeData.json';
 import treatyNames from '../data/treatyNames.json';
+import { formatShortDate } from './seoMeta';
 
 export const CATEGORIES = [
   'UN Law of the Sea',
@@ -44,7 +45,10 @@ export const REGIONS = [
 export const META = {
   asOfIMO: rawData.asOfIMO,
   asOfUN: rawData.asOfUN,
-  updated: '9 December 2026',
+  asOfIMOShort: formatShortDate(rawData.asOfIMO),
+  asOfUNShort: formatShortDate(rawData.asOfUN),
+  dataDatesShort: `Data: IMO as at ${formatShortDate(rawData.asOfIMO)} · UN as at ${formatShortDate(rawData.asOfUN)}`,
+  citationText: `Maritime Treaties Atlas (2026), https://maritimetreaties.org, data as at ${rawData.asOfIMO} (IMO) and ${rawData.asOfUN} (UN).`,
 };
 
 export function toSlug(str) {
@@ -359,7 +363,7 @@ function inferYearFromName(name) {
 export function getTreatyMetadata(conv) {
   const custom = TREATY_METADATA_OVERRIDES[conv.i];
   const year = inferYearFromName(conv.n);
-  const asOf = META.updated;
+  const asOf = conv.o === 'UN' ? META.asOfUN : META.asOfIMO;
   if (custom) {
     return {
       ...custom,

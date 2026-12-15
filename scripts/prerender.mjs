@@ -8,6 +8,7 @@ import {
   INFO_TITLES,
   SITE_NAME,
   SITE_ORIGIN,
+  formatShortDate,
   getLatestDataDateISO,
   getStateDescription,
   getStateTitle,
@@ -159,7 +160,7 @@ function renderShell(bodyHtml) {
     ${bodyHtml}
   </main>
   <footer style="margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.875rem;color:var(--text-muted);">
-    <p>Data: IMO as at ${escapeHtml(asOfIMO)} · UN as at ${escapeHtml(asOfUN)}. Not legal advice. The depositary record prevails.</p>
+    <p>Data: IMO as at ${escapeHtml(formatShortDate(asOfIMO))} · UN as at ${escapeHtml(formatShortDate(asOfUN))}. Not legal advice. The depositary record prevails.</p>
   </footer>
 </div>`.trim();
 }

@@ -17,7 +17,7 @@ const PAGE_META = {
   methodology: {
     kicker: 'PUBLIC RECORD · METHODOLOGY',
     title: 'Data Sources & Methodology',
-    metadataStrip: `LAST UPDATED ${META.updated.toUpperCase()} · 201 ENTITIES · 64 INSTRUMENTS`,
+    metadataStrip: `${META.dataDatesShort.toUpperCase()} · 201 ENTITIES · 64 INSTRUMENTS`,
   },
   legal: {
     kicker: 'PUBLIC RECORD · LEGAL NOTICE',
@@ -242,8 +242,9 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
               <h2 className="font-headline text-xl sm:text-2xl font-bold">Updates &amp; Corrections</h2>
               <p>
-                The dataset was last audited and updated on <strong>{META.updated}</strong>. Because treaty statuses
-                change continuously, please verify critical standings directly against the official depositary.
+                Data as at <strong>{META.asOfIMO}</strong> (IMO) and <strong>{META.asOfUN}</strong> (UN). Because
+                treaty statuses change continuously, please verify critical standings directly against the official
+                depositary.
               </p>
             </section>
 
@@ -257,7 +258,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                   className="font-mono text-xs px-2.5 py-1.5 rounded-lg border inline-block"
                   style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
                 >
-                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated {META.updated}.
+                  {META.citationText}
                 </code>
               </p>
             </section>
@@ -310,7 +311,7 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                   className="font-mono text-xs px-2 py-0.5 rounded border"
                   style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
                 >
-                  Maritime Treaties Atlas (2026), https://maritimetreaties.org, updated {META.updated}.
+                  {META.citationText}
                 </code>
                 ).
               </p>

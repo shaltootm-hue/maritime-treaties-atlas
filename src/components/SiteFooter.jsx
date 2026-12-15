@@ -95,7 +95,7 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
           >
             <span>maritimetreaties.org</span>
             <span aria-hidden="true">·</span>
-            <span>Verified {META.updated}</span>
+            <span>{META.dataDatesShort}</span>
           </div>
         </div>
       </div>
