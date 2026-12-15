@@ -1,16 +1,20 @@
 name: Update Maritime Treaties Data
 
 on:
-  push:
-    paths:
-      - 'data/x-Status.xlsx'
   schedule:
-    # Refresh UNCLOS / BBNJ status on the 1st of every month at 06:00 UTC
+    # Run on the 1st of every month at 06:00 UTC
     - cron: '0 6 1 * *'
   workflow_dispatch:
+    inputs:
+      xlsx_url:
+        description: 'IMO x-Status.xlsx URL (leave default unless IMO changed the link)'
+        required: false
+        default: 'https://wwwcdn.imo.org/localresources/en/About/Conventions/StatusOfConventions/x-Status.xlsx'
+        type: string
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update:
@@ -19,17 +23,66 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Rebuild maritimeData.json from IMO Excel and UN Treaty Collection
-        run: python3 scripts/update_data.py
+      - name: Snapshot existing dataset
+        run: cp src/data/maritimeData.json /tmp/maritimeData.old.json
 
-      - name: Commit updated dataset if changed
+      - name: Rebuild maritimeData.json from IMO and UN Treaty Collection
+        env:
+          XLSX_URL: ${{ inputs.xlsx_url || 'https://wwwcdn.imo.org/localresources/en/About/Conventions/StatusOfConventions/x-Status.xlsx' }}
         run: |
-          if ! git diff --quiet src/data/maritimeData.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add src/data/maritimeData.json
-            git commit -m "chore(data): refresh IMO & UN Law of the Sea treaty dataset"
-            git push
-          else
+          python3 scripts/update_data.py \
+            --xlsx-url "$XLSX_URL" \
+            --unmatched-out /tmp/unmatched_un.json
+
+      - name: Check for dataset changes and build report
+        id: diff
+        run: |
+          if git diff --quiet src/data/maritimeData.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No dataset changes detected."
+            exit 0
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          DATE_STR=$(date -u +%Y-%m-%d)
+          echo "branch=data-update-${DATE_STR}" >> "$GITHUB_OUTPUT"
+
+          AS_OF_IMO=$(python3 -c "import json; print(json.load(open('src/data/maritimeData.json'))['asOfIMO'])")
+          AS_OF_UN=$(python3 -c "import json; print(json.load(open('src/data/maritimeData.json'))['asOfUN'])")
+          echo "title=Data update: IMO as of ${AS_OF_IMO}, UN as of ${AS_OF_UN}" >> "$GITHUB_OUTPUT"
+
+          python3 scripts/diff_data.py \
+            /tmp/maritimeData.old.json \
+            src/data/maritimeData.json \
+            --unmatched /tmp/unmatched_un.json \
+            > /tmp/data_update_report.md
+
+          cat /tmp/data_update_report.md
+
+      - name: Open pull request with changes report
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.diff.outputs.branch }}
+          PR_TITLE: ${{ steps.diff.outputs.title }}
+          BASE_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH"
+          git add src/data/maritimeData.json
+          git commit -m "$PR_TITLE"
+          git push -u origin "$BRANCH" --force-with-lease
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$PR_TITLE" --body-file /tmp/data_update_report.md
+            echo "Updated existing PR #${EXISTING_PR}"
+          else
+            gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file /tmp/data_update_report.md
           fi
