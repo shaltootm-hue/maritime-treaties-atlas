@@ -20,12 +20,26 @@ An independent, open-source web platform and world atlas for exploring the ratif
 
 ---
 
+## URL Structure & Pre-rendered Static Pages
+
+Every State/entity and every treaty has its own pre-rendered static HTML page with real content, canonical URL, Open Graph/Twitter metadata, and JSON-LD, while the interactive React app hydrates seamlessly on top:
+
+- `/state/<slug>/` — 201 State/entity pages (accent-folded slugs, e.g. `/state/turkiye/`, `/state/egypt/`)
+- `/treaty/<slug>/` — 64 treaty pages (e.g. `/treaty/unclos-1982/`, `/treaty/solas-1974/`)
+- `/states/` and `/treaties/` — crawlable A–Z and category hub pages
+- `/about/`, `/methodology/`, `/legal/` — institutional reference pages
+- `/?view=map|compare|matrix|analytics` — interactive analytical workspaces (legacy `?view=…&treaty=<legacy>` and `?state=t-rkiye` links remain supported)
+
+Treaty display names, official titles, and slugs live in [`src/data/treatyNames.json`](./src/data/treatyNames.json) and are joined by index with `src/data/maritimeData.json`. All displayed "as at" dates across the header, footer, and citations are derived automatically from `asOfIMO` and `asOfUN` in `maritimeData.json`.
+
+---
+
 ## Hosting & Deployment (Cloudflare Workers)
 
 The site runs on **Cloudflare Workers** using Static Assets with a Worker entrypoint (`worker/index.js`) configured in [`wrangler.jsonc`](./wrangler.jsonc):
 
-- **Build command:** `npm run build` (outputs static assets to `dist/`)
-- **Worker entrypoint:** `worker/index.js` — handles `http:` / `www` → `https://maritimetreaties.org` 301 redirects, security headers & Content-Security-Policy, `X-Robots-Tag: noindex, nofollow` on non-apex preview hosts, and cache headers (`must-revalidate` for HTML, immutable 1-year caching for `/assets/`).
+- **Build command:** `npm run build` (`vite build && node scripts/prerender.mjs` — compiles the app, pre-renders 271 static HTML pages into `dist/`, and generates `dist/sitemap.xml`)
+- **Worker entrypoint:** `worker/index.js` — handles `http:` / `www` → `https://maritimetreaties.org` 301 redirects, 301 legacy treaty slug and trailing-slash redirects, real 404 pages for unknown `/state/*` or `/treaty/*` routes, security headers & Content-Security-Policy, `X-Robots-Tag: noindex, nofollow` on non-apex preview hosts, and cache headers (`must-revalidate` for HTML, immutable 1-year caching for `/assets/`).
 - **Custom domains:** `maritimetreaties.org` and `www.maritimetreaties.org`
 - **Cloudflare Workers Builds (GitHub integration):**
   - `main` is protected — all changes go through a branch and pull request.
@@ -56,9 +70,9 @@ IMO's `x-Status.xlsx` workbook is **never committed** to this repository. Instea
 ```bash
 npm ci
 npm run dev      # local Vite dev server
-npm run build    # production build into dist/
+npm run build    # production build + prerender 271 static pages + sitemap.xml into dist/
 ```
 
 ## Licence & Attribution
 
-The source code in this repository is licensed under the **MIT License** (see [`LICENSE`](./LICENSE)). Treaty status data is compiled from public depositary records of the IMO and the United Nations, which remain authoritative.
+The source code in this repository is licensed under the **MIT License** (see [`LICENSE`](./LICENSE)). Treaty status data is compiled from public depositary records of the IMO and the United Nations, which remain authoritative. To report an error, email `corrections@maritimetreaties.org`.
