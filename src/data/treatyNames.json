@@ -1,0 +1,450 @@
+[
+ {
+  "i": 0,
+  "short": "UNCLOS 1982",
+  "slug": "unclos-1982",
+  "title": "United Nations Convention on the Law of the Sea (Montego Bay, 10 December 1982)",
+  "legacySlug": "unclos-1982-law-of-the-sea"
+ },
+ {
+  "i": 1,
+  "short": "Part XI Agreement 1994",
+  "slug": "part-xi-agreement-1994",
+  "title": "Agreement relating to the implementation of Part XI of the United Nations Convention on the Law of the Sea of 10 December 1982 (New York, 28 July 1994)",
+  "legacySlug": "unclos-part-xi-agreement-1994"
+ },
+ {
+  "i": 2,
+  "short": "UN Fish Stocks Agreement 1995",
+  "slug": "un-fish-stocks-agreement-1995",
+  "title": "Agreement for the Implementation of the Provisions of the United Nations Convention on the Law of the Sea of 10 December 1982 relating to the Conservation and Management of Straddling Fish Stocks and Highly Migratory Fish Stocks (New York, 4 August 1995)",
+  "legacySlug": "un-fish-stocks-agreement-1995"
+ },
+ {
+  "i": 3,
+  "short": "BBNJ Agreement 2023",
+  "slug": "bbnj-agreement-2023",
+  "title": "Agreement under the United Nations Convention on the Law of the Sea on the Conservation and Sustainable Use of Marine Biological Diversity of Areas beyond National Jurisdiction (New York, 19 June 2023)",
+  "legacySlug": "bbnj-agreement-2023-high-seas"
+ },
+ {
+  "i": 4,
+  "short": "IMO Convention 1948",
+  "slug": "imo-convention-1948",
+  "title": "Convention on the International Maritime Organization, 1948",
+  "legacySlug": "imo-convention-48"
+ },
+ {
+  "i": 5,
+  "short": "IMO Convention amendments 2021",
+  "slug": "imo-convention-amendments-2021",
+  "title": "2021 amendments to the Convention on the International Maritime Organization (Articles 16, 17, 18, 19(b) and 81; resolution A.1152(32) of 8 December 2021)",
+  "legacySlug": "2021-amendments-to-the-imo-convention"
+ },
+ {
+  "i": 6,
+  "short": "SOLAS 1974",
+  "slug": "solas-1974",
+  "title": "International Convention for the Safety of Life at Sea, 1974, as amended",
+  "legacySlug": "solas-convention-74"
+ },
+ {
+  "i": 7,
+  "short": "SOLAS Protocol 1978",
+  "slug": "solas-protocol-1978",
+  "title": "Protocol of 1978 relating to the International Convention for the Safety of Life at Sea, 1974, as amended",
+  "legacySlug": "solas-protocol-78"
+ },
+ {
+  "i": 8,
+  "short": "SOLAS Protocol 1988",
+  "slug": "solas-protocol-1988",
+  "title": "Protocol of 1988 relating to the International Convention for the Safety of Life at Sea, 1974, as amended",
+  "legacySlug": "solas-protocol-88"
+ },
+ {
+  "i": 9,
+  "short": "Stockholm Agreement 1996",
+  "slug": "stockholm-agreement-1996",
+  "title": "Agreement concerning specific stability requirements for ro-ro passenger ships undertaking regular scheduled international voyages between or to or from designated ports in North West Europe and the Baltic Sea (Stockholm, 28 February 1996)",
+  "legacySlug": "solas-agreement-96"
+ },
+ {
+  "i": 10,
+  "short": "Load Lines Convention 1966",
+  "slug": "load-lines-convention-1966",
+  "title": "International Convention on Load Lines, 1966",
+  "legacySlug": "load-lines-convention-66"
+ },
+ {
+  "i": 11,
+  "short": "Load Lines Protocol 1988",
+  "slug": "load-lines-protocol-1988",
+  "title": "Protocol of 1988 relating to the International Convention on Load Lines, 1966, as amended",
+  "legacySlug": "load-lines-protocol-88"
+ },
+ {
+  "i": 12,
+  "short": "Tonnage Convention 1969",
+  "slug": "tonnage-convention-1969",
+  "title": "International Convention on Tonnage Measurement of Ships, 1969",
+  "legacySlug": "tonnage-convention-69"
+ },
+ {
+  "i": 13,
+  "short": "COLREG 1972",
+  "slug": "colreg-1972",
+  "title": "Convention on the International Regulations for Preventing Collisions at Sea, 1972, as amended",
+  "legacySlug": "colreg-convention-72"
+ },
+ {
+  "i": 14,
+  "short": "CSC 1972",
+  "slug": "csc-1972",
+  "title": "International Convention for Safe Containers, 1972, as amended",
+  "legacySlug": "csc-convention-72"
+ },
+ {
+  "i": 15,
+  "short": "CSC amendments 1993",
+  "slug": "csc-amendments-1993",
+  "title": "1993 amendments to the International Convention for Safe Containers, 1972 (resolution A.737(18))",
+  "legacySlug": "csc-amendments-93"
+ },
+ {
+  "i": 16,
+  "short": "Torremolinos Protocol 1993",
+  "slug": "torremolinos-protocol-1993",
+  "title": "Torremolinos Protocol of 1993 relating to the Torremolinos International Convention for the Safety of Fishing Vessels, 1977",
+  "legacySlug": "sfv-protocol-93"
+ },
+ {
+  "i": 17,
+  "short": "Cape Town Agreement 2012",
+  "slug": "cape-town-agreement-2012",
+  "title": "Cape Town Agreement of 2012 on the Implementation of the Provisions of the Torremolinos Protocol of 1993 relating to the Torremolinos International Convention for the Safety of Fishing Vessels, 1977 (Cape Town, 11 October 2012)",
+  "legacySlug": "cape-town-agreement-2012"
+ },
+ {
+  "i": 18,
+  "short": "STCW 1978",
+  "slug": "stcw-1978",
+  "title": "International Convention on Standards of Training, Certification and Watchkeeping for Seafarers, 1978, as amended",
+  "legacySlug": "stcw-convention-78"
+ },
+ {
+  "i": 19,
+  "short": "STCW-F 1995",
+  "slug": "stcw-f-1995",
+  "title": "International Convention on Standards of Training, Certification and Watchkeeping for Fishing Vessel Personnel, 1995",
+  "legacySlug": "stcw-f-convention-95"
+ },
+ {
+  "i": 20,
+  "short": "SAR Convention 1979",
+  "slug": "sar-convention-1979",
+  "title": "International Convention on Maritime Search and Rescue, 1979",
+  "legacySlug": "sar-convention-79"
+ },
+ {
+  "i": 21,
+  "short": "STP Agreement 1971",
+  "slug": "stp-agreement-1971",
+  "title": "Special Trade Passenger Ships Agreement, 1971",
+  "legacySlug": "stp-agreement-71"
+ },
+ {
+  "i": 22,
+  "short": "STP Space Protocol 1973",
+  "slug": "stp-space-protocol-1973",
+  "title": "Protocol on Space Requirements for Special Trade Passenger Ships, 1973",
+  "legacySlug": "space-stp-protocol-73"
+ },
+ {
+  "i": 23,
+  "short": "IMSO Convention 1976",
+  "slug": "imso-convention-1976",
+  "title": "Convention on the International Mobile Satellite Organization, as amended",
+  "legacySlug": "imso-convention-76"
+ },
+ {
+  "i": 24,
+  "short": "INMARSAT Operating Agreement 1976",
+  "slug": "inmarsat-operating-agreement-1976",
+  "title": "Operating Agreement on the International Maritime Satellite Organization (INMARSAT), 1976",
+  "legacySlug": "inmarsat-oa-76"
+ },
+ {
+  "i": 25,
+  "short": "IMSO amendments 2006",
+  "slug": "imso-amendments-2006",
+  "title": "2006 amendments to the Convention on the International Mobile Satellite Organization",
+  "legacySlug": "imso-amendments-2006"
+ },
+ {
+  "i": 26,
+  "short": "IMSO amendments 2008",
+  "slug": "imso-amendments-2008",
+  "title": "2008 amendments to the Convention on the International Mobile Satellite Organization",
+  "legacySlug": "imso-amendments-2008"
+ },
+ {
+  "i": 27,
+  "short": "FAL Convention 1965",
+  "slug": "fal-convention-1965",
+  "title": "Convention on Facilitation of International Maritime Traffic, 1965, as amended",
+  "legacySlug": "facilitation-convention-65"
+ },
+ {
+  "i": 28,
+  "short": "MARPOL Annexes I and II",
+  "slug": "marpol-annexes-i-ii",
+  "title": "International Convention for the Prevention of Pollution from Ships, 1973, as modified by the Protocol of 1978 (MARPOL): Annex I (oil) and Annex II (noxious liquid substances in bulk)",
+  "legacySlug": "marpol-73-78-annex-i-ii"
+ },
+ {
+  "i": 29,
+  "short": "MARPOL Annex III",
+  "slug": "marpol-annex-iii",
+  "title": "MARPOL Annex III: prevention of pollution by harmful substances carried by sea in packaged form",
+  "legacySlug": "marpol-73-78-annex-iii"
+ },
+ {
+  "i": 30,
+  "short": "MARPOL Annex IV",
+  "slug": "marpol-annex-iv",
+  "title": "MARPOL Annex IV: prevention of pollution by sewage from ships",
+  "legacySlug": "marpol-73-78-annex-iv"
+ },
+ {
+  "i": 31,
+  "short": "MARPOL Annex V",
+  "slug": "marpol-annex-v",
+  "title": "MARPOL Annex V: prevention of pollution by garbage from ships",
+  "legacySlug": "marpol-73-78-annex-v"
+ },
+ {
+  "i": 32,
+  "short": "MARPOL Annex VI (1997 Protocol)",
+  "slug": "marpol-annex-vi",
+  "title": "Protocol of 1997 to amend MARPOL (Annex VI: prevention of air pollution from ships), as amended",
+  "legacySlug": "marpol-protocol-97-annex-vi"
+ },
+ {
+  "i": 33,
+  "short": "London Convention 1972",
+  "slug": "london-convention-1972",
+  "title": "Convention on the Prevention of Marine Pollution by Dumping of Wastes and Other Matter, 1972, as amended",
+  "legacySlug": "london-convention-72"
+ },
+ {
+  "i": 34,
+  "short": "London Protocol 1996",
+  "slug": "london-protocol-1996",
+  "title": "1996 Protocol to the Convention on the Prevention of Marine Pollution by Dumping of Wastes and Other Matter, 1972",
+  "legacySlug": "london-convention-protocol-96"
+ },
+ {
+  "i": 35,
+  "short": "Intervention Convention 1969",
+  "slug": "intervention-convention-1969",
+  "title": "International Convention relating to Intervention on the High Seas in Cases of Oil Pollution Casualties, 1969",
+  "legacySlug": "intervention-convention-69"
+ },
+ {
+  "i": 36,
+  "short": "Intervention Protocol 1973",
+  "slug": "intervention-protocol-1973",
+  "title": "Protocol relating to Intervention on the High Seas in Cases of Pollution by Substances other than Oil, 1973, as amended",
+  "legacySlug": "intervention-protocol-73"
+ },
+ {
+  "i": 37,
+  "short": "CLC 1969",
+  "slug": "clc-1969",
+  "title": "International Convention on Civil Liability for Oil Pollution Damage, 1969",
+  "legacySlug": "clc-convention-69"
+ },
+ {
+  "i": 38,
+  "short": "CLC Protocol 1976",
+  "slug": "clc-protocol-1976",
+  "title": "Protocol to the International Convention on Civil Liability for Oil Pollution Damage, 1969 (1976)",
+  "legacySlug": "clc-protocol-76"
+ },
+ {
+  "i": 39,
+  "short": "CLC 1992",
+  "slug": "clc-1992",
+  "title": "Protocol of 1992 to amend the International Convention on Civil Liability for Oil Pollution Damage, 1969",
+  "legacySlug": "clc-protocol-92"
+ },
+ {
+  "i": 40,
+  "short": "Fund Protocol 1976",
+  "slug": "fund-protocol-1976",
+  "title": "Protocol to the International Convention on the Establishment of an International Fund for Compensation for Oil Pollution Damage, 1971 (1976)",
+  "legacySlug": "fund-protocol-76"
+ },
+ {
+  "i": 41,
+  "short": "Fund Convention 1992",
+  "slug": "fund-convention-1992",
+  "title": "Protocol of 1992 to amend the International Convention on the Establishment of an International Fund for Compensation for Oil Pollution Damage, 1971",
+  "legacySlug": "fund-protocol-92"
+ },
+ {
+  "i": 42,
+  "short": "Supplementary Fund Protocol 2003",
+  "slug": "supplementary-fund-protocol-2003",
+  "title": "Protocol of 2003 to the International Convention on the Establishment of an International Fund for Compensation for Oil Pollution Damage, 1992",
+  "legacySlug": "fund-protocol-2003"
+ },
+ {
+  "i": 43,
+  "short": "Nuclear Convention 1971",
+  "slug": "nuclear-convention-1971",
+  "title": "Convention relating to Civil Liability in the Field of Maritime Carriage of Nuclear Material, 1971",
+  "legacySlug": "nuclear-convention-71"
+ },
+ {
+  "i": 44,
+  "short": "Athens Convention 1974",
+  "slug": "athens-convention-1974",
+  "title": "Athens Convention relating to the Carriage of Passengers and their Luggage by Sea, 1974",
+  "legacySlug": "pal-convention-74"
+ },
+ {
+  "i": 45,
+  "short": "Athens Protocol 1976",
+  "slug": "athens-protocol-1976",
+  "title": "Protocol to the Athens Convention relating to the Carriage of Passengers and their Luggage by Sea, 1974 (1976)",
+  "legacySlug": "pal-protocol-76"
+ },
+ {
+  "i": 46,
+  "short": "Athens Protocol 1990",
+  "slug": "athens-protocol-1990",
+  "title": "Protocol of 1990 to amend the Athens Convention relating to the Carriage of Passengers and their Luggage by Sea, 1974",
+  "legacySlug": "pal-protocol-90"
+ },
+ {
+  "i": 47,
+  "short": "Athens Convention 2002",
+  "slug": "athens-convention-2002",
+  "title": "Protocol of 2002 to the Athens Convention relating to the Carriage of Passengers and their Luggage by Sea, 1974",
+  "legacySlug": "pal-protocol-02"
+ },
+ {
+  "i": 48,
+  "short": "LLMC 1976",
+  "slug": "llmc-1976",
+  "title": "Convention on Limitation of Liability for Maritime Claims, 1976",
+  "legacySlug": "llmc-convention-76"
+ },
+ {
+  "i": 49,
+  "short": "LLMC 1996",
+  "slug": "llmc-1996",
+  "title": "Protocol of 1996 to amend the Convention on Limitation of Liability for Maritime Claims, 1976",
+  "legacySlug": "llmc-protocol-96"
+ },
+ {
+  "i": 50,
+  "short": "SUA Convention 1988",
+  "slug": "sua-convention-1988",
+  "title": "Convention for the Suppression of Unlawful Acts against the Safety of Maritime Navigation, 1988",
+  "legacySlug": "sua-convention-88"
+ },
+ {
+  "i": 51,
+  "short": "SUA Fixed Platforms Protocol 1988",
+  "slug": "sua-fixed-platforms-protocol-1988",
+  "title": "Protocol for the Suppression of Unlawful Acts against the Safety of Fixed Platforms Located on the Continental Shelf, 1988",
+  "legacySlug": "sua-protocol-88"
+ },
+ {
+  "i": 52,
+  "short": "SUA 2005",
+  "slug": "sua-2005",
+  "title": "Protocol of 2005 to the Convention for the Suppression of Unlawful Acts against the Safety of Maritime Navigation",
+  "legacySlug": "sua-convention-2005"
+ },
+ {
+  "i": 53,
+  "short": "SUA Fixed Platforms Protocol 2005",
+  "slug": "sua-fixed-platforms-protocol-2005",
+  "title": "Protocol of 2005 to the Protocol for the Suppression of Unlawful Acts against the Safety of Fixed Platforms Located on the Continental Shelf",
+  "legacySlug": "sua-protocol-2005"
+ },
+ {
+  "i": 54,
+  "short": "Salvage Convention 1989",
+  "slug": "salvage-convention-1989",
+  "title": "International Convention on Salvage, 1989",
+  "legacySlug": "salvage-convention-89"
+ },
+ {
+  "i": 55,
+  "short": "OPRC 1990",
+  "slug": "oprc-1990",
+  "title": "International Convention on Oil Pollution Preparedness, Response and Co-operation, 1990, as amended",
+  "legacySlug": "oprc-convention-90"
+ },
+ {
+  "i": 56,
+  "short": "HNS Convention 1996",
+  "slug": "hns-convention-1996",
+  "title": "International Convention on Liability and Compensation for Damage in Connection with the Carriage of Hazardous and Noxious Substances by Sea, 1996",
+  "legacySlug": "hns-convention-96"
+ },
+ {
+  "i": 57,
+  "short": "HNS 2010",
+  "slug": "hns-2010",
+  "title": "Protocol of 2010 to the International Convention on Liability and Compensation for Damage in Connection with the Carriage of Hazardous and Noxious Substances by Sea, 1996",
+  "legacySlug": "hns-prot-2010"
+ },
+ {
+  "i": 58,
+  "short": "OPRC-HNS Protocol 2000",
+  "slug": "oprc-hns-protocol-2000",
+  "title": "Protocol on Preparedness, Response and Co-operation to Pollution Incidents by Hazardous and Noxious Substances, 2000",
+  "legacySlug": "oprc-hns-2000"
+ },
+ {
+  "i": 59,
+  "short": "Bunkers Convention 2001",
+  "slug": "bunkers-convention-2001",
+  "title": "International Convention on Civil Liability for Bunker Oil Pollution Damage, 2001",
+  "legacySlug": "bunkers-convention-01"
+ },
+ {
+  "i": 60,
+  "short": "AFS Convention 2001",
+  "slug": "afs-convention-2001",
+  "title": "International Convention on the Control of Harmful Anti-fouling Systems on Ships, 2001",
+  "legacySlug": "anti-fouling-2001"
+ },
+ {
+  "i": 61,
+  "short": "BWM Convention 2004",
+  "slug": "bwm-convention-2004",
+  "title": "International Convention for the Control and Management of Ships' Ballast Water and Sediments, 2004",
+  "legacySlug": "ballastwater-2004"
+ },
+ {
+  "i": 62,
+  "short": "Nairobi Wreck Removal Convention 2007",
+  "slug": "nairobi-wreck-removal-convention-2007",
+  "title": "Nairobi International Convention on the Removal of Wrecks, 2007",
+  "legacySlug": "nairobi-wrc-2007"
+ },
+ {
+  "i": 63,
+  "short": "Hong Kong Convention 2009",
+  "slug": "hong-kong-convention-2009",
+  "title": "Hong Kong International Convention for the Safe and Environmentally Sound Recycling of Ships, 2009",
+  "legacySlug": "hong-kong-convention"
+ }
+]

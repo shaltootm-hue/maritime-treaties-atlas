@@ -204,7 +204,12 @@ export default function App() {
     if (!q) return { states: [], treaties: [] };
     const states = ENTITIES.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 5);
     const treaties = CONVENTIONS.filter(
-      (c) => c.n.toLowerCase().includes(q) || c.c.toLowerCase().includes(q) || c.o.toLowerCase() === q
+      (c) =>
+        c.n.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
+        c.rawName.toLowerCase().includes(q) ||
+        c.c.toLowerCase().includes(q) ||
+        c.o.toLowerCase() === q
     ).slice(0, 5);
     return { states, treaties };
   }, [omniQuery]);
@@ -895,7 +900,7 @@ export default function App() {
                   <div className="flex flex-col gap-3">
                     <header className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
-                        <h3 className="font-headline text-xl font-semibold">UNCLOS 1982</h3>
+                        <h3 className="font-headline text-xl font-semibold">{unclosConv.short}</h3>
                         <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>
                           {unclosConv.ratified} PARTIES · IN FORCE 1994
                         </p>
@@ -929,12 +934,12 @@ export default function App() {
                   </footer>
                 </article>
 
-                {/* Card 2: BBNJ High Seas Treaty */}
+                {/* Card 2: BBNJ Agreement 2023 */}
                 <article className="folio-card p-6 flex flex-col justify-between gap-5">
                   <div className="flex flex-col gap-3">
                     <header className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
-                        <h3 className="font-headline text-xl font-semibold">BBNJ High Seas Treaty</h3>
+                        <h3 className="font-headline text-xl font-semibold">{bbnjConv.short}</h3>
                         <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--secondary)' }}>
                           {bbnjConv.ratified} PARTIES · 2026 ENTRY INTO FORCE
                         </p>

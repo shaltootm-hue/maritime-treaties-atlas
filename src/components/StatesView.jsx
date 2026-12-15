@@ -68,7 +68,14 @@ export default function StatesView({
       const items = domainAll.filter((c) => {
         const st = sel.s[c.i];
         if (convStatusFilter !== 'ALL' && st !== convStatusFilter) return false;
-        if (q && !c.n.toLowerCase().includes(q) && !c.c.toLowerCase().includes(q) && c.o.toLowerCase() !== q) {
+        if (
+          q &&
+          !c.n.toLowerCase().includes(q) &&
+          !c.title.toLowerCase().includes(q) &&
+          !c.rawName.toLowerCase().includes(q) &&
+          !c.c.toLowerCase().includes(q) &&
+          c.o.toLowerCase() !== q
+        ) {
           return false;
         }
         return true;

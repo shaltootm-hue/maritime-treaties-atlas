@@ -53,7 +53,14 @@ export default function CompareView({
     return CATEGORIES.map((cat) => {
       const items = CONVENTIONS.filter((c) => {
         if (c.c !== cat) return false;
-        if (q && !c.n.toLowerCase().includes(q) && !c.c.toLowerCase().includes(q) && c.o.toLowerCase() !== q) {
+        if (
+          q &&
+          !c.n.toLowerCase().includes(q) &&
+          !c.title.toLowerCase().includes(q) &&
+          !c.rawName.toLowerCase().includes(q) &&
+          !c.c.toLowerCase().includes(q) &&
+          c.o.toLowerCase() !== q
+        ) {
           return false;
         }
         if (selected.length >= 1) {

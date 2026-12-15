@@ -221,7 +221,14 @@ export default function WorldMapView({
     return CONVENTIONS.filter((c) => {
       const ch = selectedEntity.s[c.i];
       if (inspFilter !== 'ALL' && ch !== inspFilter) return false;
-      if (q && !c.n.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !c.n.toLowerCase().includes(q) &&
+        !c.title.toLowerCase().includes(q) &&
+        !c.rawName.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
   }, [selectedEntity, inspFilter, inspSearch]);
@@ -835,7 +842,10 @@ export default function WorldMapView({
                       <AgencyBadge org={currentConv.o} />
                       <span>Mapped Treaty</span>
                     </div>
-                    <div className="font-headline text-sm font-semibold truncate mt-0.5">{currentConv.n}</div>
+                    <div className="font-headline text-sm font-semibold truncate mt-0.5">{currentConv.short}</div>
+                    <div className="text-[11px] leading-snug line-clamp-2 mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                      {currentConv.title}
+                    </div>
                   </div>
                   <StatusBadge status={selectedEntity.s[mapConvIdx]} />
                 </div>

@@ -1,4 +1,5 @@
 import rawData from '../data/maritimeData.json';
+import treatyNames from '../data/treatyNames.json';
 
 export const CATEGORIES = [
   'UN Law of the Sea',
@@ -23,17 +24,6 @@ export const TYPE_LABELS = {
   A: 'Associate Member',
   R: 'Regional Organization',
 };
-
-export const QUICK_MAP_CONVENTIONS = [
-  { idx: 0, label: 'UNCLOS 1982' },
-  { idx: 3, label: 'BBNJ High Seas 2023' },
-  { idx: 2, label: 'UN Fish Stocks 1995' },
-  { idx: 6, label: 'SOLAS 74' },
-  { idx: 32, label: 'MARPOL Annex VI' },
-  { idx: 61, label: 'Ballast Water 2004' },
-  { idx: 37, label: 'CLC 69 (80 Den.)' },
-  { idx: 63, label: 'Hong Kong Conv.' },
-];
 
 export const COMPARE_PRESETS = [
   { label: 'Major Flag States', names: ['Panama', 'Liberia', 'Marshall Islands', 'Singapore', 'Malta'] },
@@ -64,7 +54,22 @@ export function toSlug(str) {
     .replace(/^-|-$/g, '');
 }
 
+const treatyNamesByIndex = new Map(treatyNames.map((t) => [t.i, t]));
+if (
+  rawData.conventions.length !== 64 ||
+  treatyNames.length !== 64 ||
+  treatyNamesByIndex.size !== 64
+) {
+  throw new Error(
+    `Treaty join mismatch: maritimeData has ${rawData.conventions.length} conventions, treatyNames has ${treatyNames.length} (${treatyNamesByIndex.size} unique indices). Expected 64 ↔ 64.`
+  );
+}
+
 export const CONVENTIONS = rawData.conventions.map((c) => {
+  const tn = treatyNamesByIndex.get(c.i);
+  if (!tn) {
+    throw new Error(`Missing treatyNames.json entry for convention index ${c.i}`);
+  }
   let ratified = 0;
   let denounced = 0;
   for (const e of rawData.entities) {
@@ -74,13 +79,23 @@ export const CONVENTIONS = rawData.conventions.map((c) => {
   }
   return {
     ...c,
-    slug: toSlug(c.n),
+    rawName: c.n,
+    n: tn.short,
+    short: tn.short,
+    title: tn.title,
+    slug: tn.slug,
+    legacySlug: tn.legacySlug,
     ratified,
     denounced,
     notParty: rawData.entities.length - ratified - denounced,
     pct: (ratified / rawData.entities.length) * 100,
   };
 });
+
+export const QUICK_MAP_CONVENTIONS = [0, 3, 2, 6, 32, 61, 37, 63].map((idx) => ({
+  idx,
+  label: CONVENTIONS[idx].short,
+}));
 
 export function findConventionBySlug(slug) {
   if (!slug) return undefined;

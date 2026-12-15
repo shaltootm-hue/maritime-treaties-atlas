@@ -236,8 +236,11 @@ export default function ConventionsView({
                 {sel.c}
               </div>
               <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight text-balance">
-                {sel.n}
+                {sel.short}
               </h1>
+              <p className="text-sm sm:text-base leading-snug max-w-prose" style={{ color: 'var(--text-muted)' }}>
+                {sel.title}
+              </p>
               <div
                 className="text-xs font-mono uppercase tracking-wide leading-relaxed tabular-nums"
                 style={{ color: 'var(--text-muted)' }}
