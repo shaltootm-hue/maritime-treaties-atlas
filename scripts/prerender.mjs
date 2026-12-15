@@ -1,6 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  HOME_DESCRIPTION,
+  HOME_TITLE,
+  HUB_TITLES,
+  INFO_TITLES,
+  SITE_NAME,
+  SITE_ORIGIN,
+  getLatestDataDateISO,
+  getStateDescription,
+  getStateTitle,
+  getTreatyDescription,
+  getTreatyTitle,
+} from '../src/utils/seoMeta.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -157,6 +170,88 @@ function injectRoot(template, innerHtml) {
     throw new Error('Template dist/index.html is missing <div id="root"></div>');
   }
   return template.replace(marker, `<div id="root">${innerHtml}</div>`);
+}
+
+function serializeJsonLd(obj) {
+  return JSON.stringify(obj).replace(/</g, '\\u003c');
+}
+
+function renderPage({ title, description, canonicalPath, jsonLd, bodyHtml }) {
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+  let html = templateHtml;
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"[\s\S]*?\/>/,
+    `<meta name="description" content="${escapeHtml(description)}" />`
+  );
+  html = html.replace(
+    /<link\s+rel="canonical"[\s\S]*?\/>/,
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"[\s\S]*?\/>/,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"[\s\S]*?\/>/,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:url"[\s\S]*?\/>/,
+    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:title"[\s\S]*?\/>/,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`
+  );
+
+  if (jsonLd) {
+    const ldTag = `    <script type="application/ld+json">${serializeJsonLd(jsonLd)}</script>\n  </head>`;
+    html = html.replace('</head>', ldTag);
+  }
+
+  if (bodyHtml) {
+    html = injectRoot(html, bodyHtml);
+  }
+  return html;
+}
+
+function buildBreadcrumbJsonLd(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: `${SITE_ORIGIN}${item.path}`,
+    })),
+  };
+}
+
+function buildHomeDatasetJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: SITE_NAME,
+    description: HOME_DESCRIPTION,
+    url: `${SITE_ORIGIN}/`,
+    creator: {
+      '@type': 'Person',
+      name: 'Mohamed Shaltoot',
+      url: 'https://www.linkedin.com/in/shaltootm/',
+    },
+    isBasedOn: [
+      'https://www.imo.org/en/About/Conventions/Pages/StatusOfConventions.aspx',
+      'https://treaties.un.org/Pages/Treaties.aspx?id=21&subid=A&clang=_en',
+    ],
+    dateModified: getLatestDataDateISO(asOfIMO, asOfUN),
+  };
 }
 
 function renderStateBody(ent) {
@@ -386,37 +481,124 @@ function renderLegalBody() {
 
 let generatedCount = 0;
 
+// Home page (dist/index.html) with Dataset JSON-LD
+writeHtmlFile(
+  'index.html',
+  renderPage({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    canonicalPath: '/',
+    jsonLd: buildHomeDatasetJsonLd(),
+  })
+);
+generatedCount++;
+
 // 201 State pages
 for (const ent of ENTITIES) {
-  const html = injectRoot(templateHtml, renderShell(renderStateBody(ent)));
+  const canonicalPath = `/state/${ent.slug}/`;
+  const description = getStateDescription(ent);
+  if (description.length > 300) {
+    throw new Error(`State description > 300 chars for ${ent.name} (${description.length})`);
+  }
+  const html = renderPage({
+    title: getStateTitle(ent.name),
+    description,
+    canonicalPath,
+    jsonLd: buildBreadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'States', path: '/states/' },
+      { name: ent.name, path: canonicalPath },
+    ]),
+    bodyHtml: renderShell(renderStateBody(ent)),
+  });
   writeHtmlFile(path.join('state', ent.slug, 'index.html'), html);
   generatedCount++;
 }
 
 // 64 Treaty pages
 for (const conv of CONVENTIONS) {
-  const html = injectRoot(templateHtml, renderShell(renderTreatyBody(conv)));
+  const canonicalPath = `/treaty/${conv.slug}/`;
+  const description = getTreatyDescription(conv, asOfIMO, asOfUN);
+  if (description.length > 300) {
+    throw new Error(`Treaty description > 300 chars for ${conv.short} (${description.length})`);
+  }
+  const html = renderPage({
+    title: getTreatyTitle(conv.short),
+    description,
+    canonicalPath,
+    jsonLd: buildBreadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Treaties', path: '/treaties/' },
+      { name: conv.short, path: canonicalPath },
+    ]),
+    bodyHtml: renderShell(renderTreatyBody(conv)),
+  });
   writeHtmlFile(path.join('treaty', conv.slug, 'index.html'), html);
   generatedCount++;
 }
 
 // 2 Hub pages
-writeHtmlFile(path.join('states', 'index.html'), injectRoot(templateHtml, renderShell(renderStatesHubBody())));
+writeHtmlFile(
+  path.join('states', 'index.html'),
+  renderPage({
+    title: HUB_TITLES.states,
+    description:
+      'Browse maritime treaty ratification and denunciation status for all 201 States, IMO Associate Members, and regional organizations tracked in the Maritime Treaties Atlas.',
+    canonicalPath: '/states/',
+    bodyHtml: renderShell(renderStatesHubBody()),
+  })
+);
 generatedCount++;
 
-writeHtmlFile(path.join('treaties', 'index.html'), injectRoot(templateHtml, renderShell(renderTreatiesHubBody())));
+writeHtmlFile(
+  path.join('treaties', 'index.html'),
+  renderPage({
+    title: HUB_TITLES.treaties,
+    description:
+      'Browse all 64 international maritime treaties tracked in the Maritime Treaties Atlas: 60 IMO instruments and 4 UN Law of the Sea agreements.',
+    canonicalPath: '/treaties/',
+    bodyHtml: renderShell(renderTreatiesHubBody()),
+  })
+);
 generatedCount++;
 
 // 3 Info pages
-writeHtmlFile(path.join('about', 'index.html'), injectRoot(templateHtml, renderShell(renderAboutBody())));
+writeHtmlFile(
+  path.join('about', 'index.html'),
+  renderPage({
+    title: INFO_TITLES.about,
+    description:
+      'About the Maritime Treaties Atlas, an independent open-access archive of international maritime treaty participation across 201 States and entities.',
+    canonicalPath: '/about/',
+    bodyHtml: renderShell(renderAboutBody()),
+  })
+);
 generatedCount++;
 
-writeHtmlFile(path.join('methodology', 'index.html'), injectRoot(templateHtml, renderShell(renderMethodologyBody())));
+writeHtmlFile(
+  path.join('methodology', 'index.html'),
+  renderPage({
+    title: INFO_TITLES.methodology,
+    description:
+      'Data sources, status definitions, update schedule, and citation guidance for the Maritime Treaties Atlas.',
+    canonicalPath: '/methodology/',
+    bodyHtml: renderShell(renderMethodologyBody()),
+  })
+);
 generatedCount++;
 
-writeHtmlFile(path.join('legal', 'index.html'), injectRoot(templateHtml, renderShell(renderLegalBody())));
+writeHtmlFile(
+  path.join('legal', 'index.html'),
+  renderPage({
+    title: INFO_TITLES.legal,
+    description:
+      'Legal notice, non-affiliation statement, depositary precedence disclaimer, attribution, and privacy notice for the Maritime Treaties Atlas.',
+    canonicalPath: '/legal/',
+    bodyHtml: renderShell(renderLegalBody()),
+  })
+);
 generatedCount++;
 
 console.log(
-  `Prerendered ${generatedCount} pages (${ENTITIES.length} states, ${CONVENTIONS.length} treaties, 2 hubs, 3 info pages) + home`
+  `Prerendered ${generatedCount} pages (${ENTITIES.length} states, ${CONVENTIONS.length} treaties, 2 hubs, 3 info pages, 1 home)`
 );
