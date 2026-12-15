@@ -19,10 +19,10 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
       <div
         className={`${
           isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'
-        } mx-auto px-4 sm:px-6 py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4`}
+        } mx-auto px-4 sm:px-6 py-7 flex flex-col xl:flex-row xl:items-center justify-between gap-4`}
       >
         {/* Left Block: Brand & Independence Statement */}
-        <div className="space-y-1 max-w-2xl">
+        <div className="space-y-1 max-w-2xl min-w-0">
           <div className="font-headline text-base font-semibold" style={{ color: 'var(--text)' }}>
             Maritime Treaties Atlas
           </div>
@@ -41,7 +41,7 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
         </div>
 
         {/* Right Block: Institutional Links & Verification Metadata */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 shrink-0">
+        <div className="flex flex-col xl:items-end gap-2 min-w-0">
           <nav
             aria-label="Site information"
             className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono"
@@ -90,8 +90,8 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
           </nav>
 
           <div
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums sm:border-l sm:pl-6 min-w-0"
-            style={{ color: 'var(--text-muted)', borderColor: 'var(--border)' }}
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums min-w-0"
+            style={{ color: 'var(--text-muted)' }}
           >
             <span>maritimetreaties.org</span>
             <span aria-hidden="true">·</span>

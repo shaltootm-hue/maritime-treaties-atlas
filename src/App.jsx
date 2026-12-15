@@ -451,7 +451,7 @@ export default function App() {
         <div
           className={`${
             isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'
-          } mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-4`}
+          } mx-auto px-4 sm:px-6 h-14 lg:h-16 flex items-center justify-between gap-2 sm:gap-4`}
         >
           {/* Brand Mark */}
           <a
@@ -462,17 +462,17 @@ export default function App() {
               setTab('home');
               setMobileMenuOpen(false);
             }}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0 group no-underline"
+            className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer min-w-0 group no-underline"
             title="Return to Home Overview"
           >
             <span
-              className="inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-lg font-mono text-xs lg:text-sm font-bold tracking-tight transition-opacity group-hover:opacity-90"
+              className="inline-flex items-center justify-center w-8 h-8 lg:w-9 lg:h-9 rounded-lg font-mono text-xs lg:text-sm font-bold tracking-tight shrink-0 transition-opacity group-hover:opacity-90"
               style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
             >
               MT
             </span>
             <span
-              className="font-headline text-base lg:text-xl font-semibold tracking-tight transition-colors"
+              className="font-headline text-sm sm:text-base lg:text-xl font-semibold tracking-tight truncate transition-colors"
               style={{ color: 'var(--text)' }}
             >
               Maritime Treaties Atlas
