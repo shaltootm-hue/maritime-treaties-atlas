@@ -13,10 +13,10 @@
 - **GitHub Repository:** `https://github.com/shaltootm-hue/maritime-treaties-atlas` (branch `main` is protected — pull request required; never push directly to `main`)
 - **Production Domain:** `https://maritimetreaties.org` (`http:` and `www.maritimetreaties.org` permanently 301-redirect to `https://maritimetreaties.org`)
 - **Hosting / Deployment:** **Cloudflare Workers (Static Assets + Worker entrypoint)** via Workers Builds from GitHub
-  - Config file: [`wrangler.jsonc`](./wrangler.jsonc) (`main = "./worker/index.js"`, `assets.directory = "./dist"`, `not_found_handling = "single-page-application"`, `run_worker_first = true`, custom domain routes for `maritimetreaties.org` and `www.maritimetreaties.org`)
-  - Worker entrypoint: [`worker/index.js`](./worker/index.js) — apex/HTTPS redirect, HSTS (apex only), strict CSP, security headers, `X-Robots-Tag: noindex, nofollow` on non-apex preview hosts, and cache headers (`must-revalidate` HTML, immutable `/assets/`).
+  - Config file: [`wrangler.jsonc`](./wrangler.jsonc) (`main = "./worker/index.js"`, `assets.directory = "./dist"`, `not_found_handling = "single-page-application"`, `run_worker_first = true`, custom domain routes for `maritimetreaties.org` and `www.maritimetreaties.org`, plus `"workers_dev": false`, `"preview_urls": true`, and `"previews": {}` so `npx wrangler preview` works for branch previews and production deploys keep preview URLs enabled)
+  - Worker entrypoint: [`worker/index.js`](./worker/index.js) — apex/HTTPS redirect, HSTS (apex only), strict CSP (`script-src` has zero `'unsafe-inline'`; theme init externalized to `public/theme-init.js`), security headers, `X-Robots-Tag: noindex, nofollow` on non-apex preview hosts, and cache headers (`must-revalidate` HTML, immutable 1-year `/assets/`).
   - Build command: `npm run build`
-  - Workflow: every change goes on a feature branch → pull request → Cloudflare preview at `https://<branch>-maritime-treaties-atlas.shaltootm.workers.dev` → owner reviews preview and merges to `main`, which auto-deploys to `https://maritimetreaties.org`.
+  - Workflow: every change goes on a feature branch → pull request → Cloudflare preview (`https://<deployment-id>-maritime-treaties-atlas.shaltootm.workers.dev`, posted in the Cloudflare PR comment) → owner reviews preview → merge **only** after the owner explicitly says `yes` in chat for that specific PR (`CLAUDE.md`) → `main` auto-deploys to `https://maritimetreaties.org`.
 - **Google Drive Source Folder:** `IMO Conventions Ratification status/` (Folder ID: `1Ig1sskZi3X22zvw7_TWM5HyH068eQQBR`, file `x-Status (1).xlsx` ID: `1hHtb7eXpLxs2VqREHo7q794IvKXLvqlC`)
 
 ---
@@ -41,27 +41,30 @@
 ---
 
 ## 4. Tech Stack & Architecture
-- **Frontend:** Vite 6 + React 19 + Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react`
+- **Frontend:** Vite 6 + React 19 + Tailwind CSS v4 (`@tailwindcss/vite`) + `lucide-react` (theme initialization in `public/theme-init.js` for strict CSP without inline scripts)
 - **Data Files:**
-  - `src/data/maritimeData.json` — Combined dataset: **201 entities** (197 States incl. State of Palestine, 3 Associate Members, EU) × **64 instruments** (4 UN Law of the Sea + 60 IMO) = 5,608 active ratifications, 137 denunciations
+  - `src/data/maritimeData.json` — Combined dataset (IMO as of 27 November 2026; UN as of 15 December 2026): **201 entities** (197 States incl. State of Palestine, 3 Associate Members, EU) × **64 instruments** (4 UN Law of the Sea + 60 IMO) = **5,627 active ratifications**, **137 denunciations** (UNCLOS 1982: 173 parties, Part XI 1994: 155, Fish Stocks 1995: 96, BBNJ 2023: 137).
   - `src/data/worldMap.json` — Pre-projected Natural Earth 1 SVG geometry (176 country polygons + 34 small flag-state/island pin markers + ocean sphere + 30° graticule)
   - Official IMO workbook (`x-Status.xlsx`) is **never committed** (`*.xlsx` and `data/*.xlsx` are gitignored).
 - **Automated Data Pipeline:**
-  - `scripts/update_data.py` — Zero-dependency Python 3 script that downloads IMO's `x-Status.xlsx` to a temporary file outside the repo (with `--xlsx <path>` local fallback and `--xlsx-url <url>` override), validates ZIP + worksheet structure, parses it, deletes the temp file, and scrapes live UN Treaty Collection Chapter XXI tables (`XXI-6` UNCLOS, `XXI-6-a` Part XI, `XXI-7` Fish Stocks, `XXI-10` BBNJ). Fails loudly if download fails; never falls back silently.
+  - `scripts/update_data.py` — Zero-dependency Python 3 script that downloads IMO's `x-Status.xlsx` to a temporary file outside the repo (with `--xlsx <path>` local fallback, `--xlsx-url <url>` override, and `--unmatched-out <path>`), validates ZIP + worksheet structure, parses it, deletes the temp file, and scrapes live UN Treaty Collection Chapter XXI tables (`XXI-6` UNCLOS, `XXI-6-a` Part XI, `XXI-7` Fish Stocks, `XXI-10` BBNJ). Fails loudly if download fails; never falls back silently.
   - `scripts/diff_data.py` — Compares old vs. new `maritimeData.json` and emits a Markdown changes report (as-of dates, totals before/after, per-treaty new parties/denunciations/removals, unmatched UN state names).
   - `.github/workflows/update-data.yml` — Runs on the 1st of every month at 06:00 UTC or manually via `workflow_dispatch` (optional `xlsx_url` input). If `src/data/maritimeData.json` changes, opens a pull request from branch `data-update-YYYY-MM-DD` with the diff report; never commits straight to `main`.
 
 ---
 
 ## 5. Decisions (15 Dec 2026)
-- **PR-only workflow:** `main` is protected; all code and data changes arrive via branches and pull requests with Cloudflare Workers preview deployments (`<branch>-maritime-treaties-atlas.shaltootm.workers.dev`), reviewed and merged by the owner.
-- **IMO workbook downloaded, not committed:** `data/x-Status.xlsx` removed from git and gitignored; downloaded on demand from IMO's fixed URL during data refreshes (with `--xlsx` local fallback).
+- **PR-only workflow & explicit-yes merge rule:** `main` is protected; all code and data changes arrive via branches and pull requests with Cloudflare Workers preview deployments. An AI assistant may merge a PR **only** after asking `"Merge PR #<n> (<title>)?"` and receiving an explicit `yes` from the owner in chat for that specific PR (`CLAUDE.md`).
+- **Cloudflare Workers preview settings in `wrangler.jsonc`:** Added `"workers_dev": false`, `"preview_urls": true`, and `"previews": {}` so `npx wrangler preview` works for branch previews and production deploys keep preview URLs turned on.
+- **IMO workbook downloaded, not committed:** `data/x-Status.xlsx` removed from git and gitignored; downloaded on demand from IMO's fixed URL during data refreshes (with `--xlsx` local fallback). Verified working on both local machines and GitHub Actions runners (PR #3 refreshed UNTC data to 15 Dec 2026).
+- **Security headers & strict CSP:** Implemented in `worker/index.js` (HSTS on apex only, strict CSP, `X-Robots-Tag: noindex, nofollow` on preview hosts, immutable `/assets/` cache, `must-revalidate` HTML).
 - **MIT licence for code:** Added `LICENSE` (MIT, source code only; official IMO/UN depositary records remain authoritative) and linked "open-source" mentions to the GitHub repo.
-- **Owner named on About:** Added "Who runs this site" (Mohamed Shaltoot, personal project, unfunded/unaffiliated) and "How this site was built" (developed with AI tools; owner makes decisions/corrections; data from official IMO/UN depositaries) to the About page, plus a footer link to sister site SAR Globe (`sarglobe.org`).
+- **Owner named on About & sister site link:** Added "Who runs this site" (Mohamed Shaltoot, personal project, unfunded/unaffiliated) and "How this site was built" (developed with AI tools; owner makes decisions/corrections; data from official IMO/UN depositaries) to the About page, plus a footer link to sister site SAR Globe (`sarglobe.org`).
 
 ---
 
-## 6. Planned Next Enhancements (Backlog)
+## 6. Planned Next Enhancements (Backlog & Known Follow-Ups)
+- **Dynamic "Updated / Verified" date (`META.updated`):** Update `src/utils/maritimeStore.js` so the top bar and footer derive their displayed date from `maritimeData.json` (`asOfUN` / `asOfIMO`) instead of a hardcoded date (`9 December 2026`).
 - Add non-IMO maritime treaties such as **ILO MLC 2006** (Maritime Labour Convention) and UNCTAD/CMI instruments.
 - Plain-English treaty summaries, adoption/entry-into-force years, and direct links to official IMO/UN texts.
 - Additional maritime statistics: world merchant fleet tonnage % per convention, entry-into-force thresholds, regional blocs (EU, ASEAN, Paris MoU, Tokyo MoU), and monthly ratification changelog diffs.
