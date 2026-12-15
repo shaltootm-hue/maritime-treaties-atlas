@@ -256,9 +256,20 @@ function buildHomeDatasetJsonLd() {
 }
 
 function renderStateBody(ent) {
+  const isAssoc = ent.type === 'A';
   const rows = CONVENTIONS.map((c) => {
     const ch = ent.s[c.i];
-    const status = ch === 'x' ? 'Party' : ch === 'd' ? 'Denounced' : 'Not a party';
+    const status = isAssoc
+      ? ch === 'x'
+        ? 'Applies'
+        : ch === 'd'
+          ? 'Denounced'
+          : 'Does not apply'
+      : ch === 'x'
+        ? 'Party'
+        : ch === 'd'
+          ? 'Denounced'
+          : 'Not a party';
     return `<tr>
       <td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);"><a href="/treaty/${c.slug}/" style="color:var(--primary);text-decoration:underline;">${escapeHtml(c.short)}</a></td>
       <td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);white-space:nowrap;">${status}</td>
