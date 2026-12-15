@@ -80,6 +80,10 @@ export const INFO_TITLES = {
   legal: `Legal Notice | ${SITE_NAME}`,
 };
 
+function pluralize(n, singular, plural) {
+  return n === 1 ? singular : plural;
+}
+
 export function getStateDescription(ent) {
   const denouncedClause = ent.denounced > 0 ? ` ${ent.denounced} denounced.` : '';
   const sourceClause = ' Source: IMO and UN depositary records.';
@@ -92,7 +96,7 @@ export function getStateDescription(ent) {
   const isUnclosParty = ent.s[0] === 'x';
   const unclosClause = isUnclosParty ? ', including UNCLOS.' : '; not a party to UNCLOS.';
 
-  return `${subject} is a party to ${ent.ratified} of the 64 maritime treaties tracked: ${ent.imoRat} IMO instruments and ${ent.unRat} UN Law of the Sea instruments${unclosClause}${denouncedClause}${sourceClause}`;
+  return `${subject} is a party to ${ent.ratified} of the 64 maritime treaties tracked: ${ent.imoRat} IMO ${pluralize(ent.imoRat, 'instrument', 'instruments')} and ${ent.unRat} UN Law of the Sea ${pluralize(ent.unRat, 'instrument', 'instruments')}${unclosClause}${denouncedClause}${sourceClause}`;
 }
 
 export function getTreatyDescription(conv, asOfIMO, asOfUN) {
@@ -100,8 +104,11 @@ export function getTreatyDescription(conv, asOfIMO, asOfUN) {
     conv.o === 'UN'
       ? `UN Treaty Collection, as at ${asOfUN}`
       : `IMO Status of Treaties, as at ${asOfIMO}`;
-  const denouncedClause = conv.denounced > 0 ? ` ${conv.denounced} denunciations.` : '';
-  const suffix = `. ${conv.ratified} parties among the 201 States and entities tracked.${denouncedClause} Source: ${source}.`;
+  const denouncedClause =
+    conv.denounced > 0
+      ? ` ${conv.denounced} ${pluralize(conv.denounced, 'denunciation', 'denunciations')}.`
+      : '';
+  const suffix = `. ${conv.ratified} ${pluralize(conv.ratified, 'party', 'parties')} among the 201 States and entities tracked.${denouncedClause} Source: ${source}.`;
 
   let titlePart = conv.title;
   if (titlePart.length + suffix.length > 300) {

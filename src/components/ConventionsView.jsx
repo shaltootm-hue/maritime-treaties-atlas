@@ -88,7 +88,7 @@ export default function ConventionsView({
     meta.citation.startsWith(sel.o) ? meta.citation.replace(`${sel.o} · `, '') : meta.citation,
     meta.adopted ? (meta.adopted.startsWith('ADOPTED') ? meta.adopted : `Adopted ${meta.adopted}`) : null,
     meta.inForce ? `In Force ${meta.inForce}` : null,
-    `${sel.ratified} Parties`,
+    `${sel.ratified} ${sel.ratified === 1 ? 'Party' : 'Parties'}`,
   ].filter(Boolean);
 
   return (

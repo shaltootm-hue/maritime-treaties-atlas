@@ -459,7 +459,7 @@ export default function CompareView({
                         const meta = getTreatyMetadata(c);
                         const dateStamp = meta.inForce
                           ? `In force ${meta.inForce}`
-                          : meta.adopted || `${c.ratified} parties`;
+                          : meta.adopted || `${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}`;
                         return (
                           <tr
                             key={c.i}

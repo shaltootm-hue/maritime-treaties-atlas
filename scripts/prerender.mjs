@@ -322,7 +322,7 @@ function renderTreatyBody(conv) {
   <h1 style="font-size:2rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(conv.short)}</h1>
   <p style="margin:0 0 0.75rem;color:var(--text-muted);">${escapeHtml(conv.title)}</p>
   <p style="margin:0 0 0.5rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(conv.c)} · ${escapeHtml(conv.o)}</p>
-  <p style="margin:0 0 1.5rem;">${conv.ratified} parties, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${ENTITIES.length} States and entities tracked).</p>
+  <p style="margin:0 0 1.5rem;">${conv.ratified} ${conv.ratified === 1 ? 'party' : 'parties'}, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${ENTITIES.length} States and entities tracked).</p>
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;margin:1.5rem 0 0.5rem;">Parties (${parties.length})</h2>
     ${parties.length > 0 ? renderStateLinks(parties) : '<p style="color:var(--text-muted);">No parties recorded.</p>'}
@@ -384,7 +384,7 @@ function renderTreatiesHubBody() {
     ${list
       .map(
         (c) =>
-          `<li><a href="/treaty/${c.slug}/" style="color:var(--primary);font-weight:600;text-decoration:underline;">${escapeHtml(c.short)}</a> <span style="font-size:0.875rem;color:var(--text-muted);">— ${c.ratified} parties${c.denounced > 0 ? `, ${c.denounced} denounced` : ''}</span></li>`
+          `<li><a href="/treaty/${c.slug}/" style="color:var(--primary);font-weight:600;text-decoration:underline;">${escapeHtml(c.short)}</a> <span style="font-size:0.875rem;color:var(--text-muted);">— ${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}${c.denounced > 0 ? `, ${c.denounced} denounced` : ''}</span></li>`
       )
       .join('')}
   </ul>
@@ -492,7 +492,7 @@ function renderHomeBody() {
     .filter(Boolean)
     .map(
       (c) =>
-        `<li><a href="/treaty/${c.slug}/" style="color:var(--primary);text-decoration:underline;font-weight:600;">${escapeHtml(c.short)}</a> <span style="font-size:0.875rem;color:var(--text-muted);">(${c.ratified} parties)</span></li>`
+        `<li><a href="/treaty/${c.slug}/" style="color:var(--primary);text-decoration:underline;font-weight:600;">${escapeHtml(c.short)}</a> <span style="font-size:0.875rem;color:var(--text-muted);">(${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'})</span></li>`
     )
     .join('\n');
 

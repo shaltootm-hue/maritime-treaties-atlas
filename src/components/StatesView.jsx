@@ -326,7 +326,7 @@ export default function StatesView({
                       ? `In force ${meta.inForce}`
                       : meta.adopted
                         ? meta.adopted
-                        : `${c.ratified} parties`;
+                        : `${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}`;
                     return (
                       <a
                         key={c.i}

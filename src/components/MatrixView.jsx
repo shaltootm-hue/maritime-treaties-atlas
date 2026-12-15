@@ -259,7 +259,7 @@ export default function MatrixView({
                           : 'var(--surface-low)',
                         color: c.i === 3 ? 'var(--secondary)' : 'var(--text-muted)',
                       }}
-                      title={`[${c.o}] ${c.n} (${c.ratified} parties) — click to map`}
+                      title={`[${c.o}] ${c.n} (${c.ratified} ${c.ratified === 1 ? 'party' : 'parties'}) — click to map`}
                     >
                       <div className="matrix-th text-[11px] font-mono uppercase tracking-wide font-medium mx-auto">
                         {shortCode(c)}

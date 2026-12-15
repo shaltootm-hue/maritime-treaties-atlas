@@ -384,8 +384,8 @@ export function getTreatyMetadata(conv) {
     } within the ${conv.c} legal domain. Ratification and denunciation status reflects official depository records as of ${asOf}.`,
     provisions: [
       `Categorized under ${conv.c} across ${ENTITIES.length} tracked states, associate members, and regional integration organizations.`,
-      `Currently records ${conv.ratified} active contracting parties (${conv.pct.toFixed(1)}% global coverage)${
-        conv.denounced > 0 ? ` and ${conv.denounced} formal denunciations` : ''
+      `Currently records ${conv.ratified} active contracting ${conv.ratified === 1 ? 'party' : 'parties'} (${conv.pct.toFixed(1)}% global coverage)${
+        conv.denounced > 0 ? ` and ${conv.denounced} formal ${conv.denounced === 1 ? 'denunciation' : 'denunciations'}` : ''
       }.`,
     ],
     sourceLabel: conv.o === 'UN' ? 'UN Treaty Collection · Ch. XXI' : 'IMO Status of Treaties (x-Status.xlsx)',

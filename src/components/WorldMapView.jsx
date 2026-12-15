@@ -306,7 +306,7 @@ export default function WorldMapView({
                 const c = CONVENTIONS[q.idx];
                 return (
                   <option key={`featured-${q.idx}`} value={`featured:${q.idx}`}>
-                    ★ [{c.o}] {q.label} — {c.ratified} parties
+                    ★ [{c.o}] {q.label} — {c.ratified} {c.ratified === 1 ? 'party' : 'parties'}
                     {c.denounced ? ` (${c.denounced} den.)` : ''}
                   </option>
                 );
@@ -316,7 +316,7 @@ export default function WorldMapView({
               <optgroup key={cat} label={cat}>
                 {CONVENTIONS.filter((c) => c.c === cat).map((c) => (
                   <option key={c.i} value={String(c.i)}>
-                    [{c.o}] {c.n} — {c.ratified} parties
+                    [{c.o}] {c.n} — {c.ratified} {c.ratified === 1 ? 'party' : 'parties'}
                     {c.denounced ? ` (${c.denounced} den.)` : ''}
                   </option>
                 ))}
