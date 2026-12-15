@@ -400,7 +400,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
       {/* Top Archive Metadata Strip */}
       <div
-        className="border-b"
+        className="border-b overflow-x-clip"
         style={{
           backgroundColor: 'var(--strip-bg)',
           color: 'var(--strip-fg)',
@@ -410,7 +410,7 @@ export default function App() {
         <div
           className={`${
             isMapWorkspace ? 'max-w-[1400px]' : 'max-w-7xl'
-          } mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-4`}
+          } mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
@@ -419,7 +419,7 @@ export default function App() {
               className="inline-block w-2 h-2 rounded-full shrink-0"
               style={{ backgroundColor: '#C85A32' }}
             />
-            <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase truncate">
+            <span className="font-mono text-[11px] sm:text-xs tracking-wide uppercase leading-snug">
               {META.dataDatesShort} · Independent{' '}
               <a
                 href="https://github.com/shaltootm-hue/maritime-treaties-atlas"
@@ -432,7 +432,7 @@ export default function App() {
               Archive
             </span>
           </div>
-          <div className="hidden md:flex items-center gap-3 font-mono text-xs opacity-90 shrink-0">
+          <div className="hidden xl:flex items-center gap-3 font-mono text-xs opacity-90 shrink-0">
             <span>51°29&apos;N 0°07&apos;W London</span>
             <span aria-hidden="true">/</span>
             <span>40°45&apos;N 73°58&apos;W New York</span>

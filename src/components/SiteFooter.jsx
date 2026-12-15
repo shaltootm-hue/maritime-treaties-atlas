@@ -90,7 +90,7 @@ export default function SiteFooter({ activeView, onNavigate, isMapWorkspace = fa
           </nav>
 
           <div
-            className="flex items-center gap-3 text-xs font-mono tabular-nums sm:border-l sm:pl-6"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums sm:border-l sm:pl-6 min-w-0"
             style={{ color: 'var(--text-muted)', borderColor: 'var(--border)' }}
           >
             <span>maritimetreaties.org</span>
