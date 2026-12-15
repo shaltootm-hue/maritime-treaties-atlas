@@ -628,6 +628,35 @@ writeHtmlFile(
 );
 generatedCount++;
 
+// Generate dist/sitemap.xml (271 URLs; no ?view= URLs)
+const dataLastMod = getLatestDataDateISO(asOfIMO, asOfUN);
+const buildLastMod = new Date().toISOString().slice(0, 10);
+
+const sitemapEntries = [
+  { path: '/', lastmod: dataLastMod },
+  { path: '/states/', lastmod: dataLastMod },
+  { path: '/treaties/', lastmod: dataLastMod },
+  ...ENTITIES.map((e) => ({ path: `/state/${e.slug}/`, lastmod: dataLastMod })),
+  ...CONVENTIONS.map((c) => ({ path: `/treaty/${c.slug}/`, lastmod: dataLastMod })),
+  { path: '/about/', lastmod: buildLastMod },
+  { path: '/methodology/', lastmod: buildLastMod },
+  { path: '/legal/', lastmod: buildLastMod },
+];
+
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapEntries
+  .map(
+    (entry) => `  <url>
+    <loc>${SITE_ORIGIN}${entry.path}</loc>
+    <lastmod>${entry.lastmod}</lastmod>
+  </url>`
+  )
+  .join('\n')}
+</urlset>
+`;
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemapXml, 'utf8');
+
 console.log(
-  `Prerendered ${generatedCount} pages (${ENTITIES.length} states, ${CONVENTIONS.length} treaties, 2 hubs, 3 info pages, 1 home)`
+  `Prerendered ${generatedCount} pages (${ENTITIES.length} states, ${CONVENTIONS.length} treaties, 2 hubs, 3 info pages, 1 home) + sitemap.xml (${sitemapEntries.length} URLs)`
 );
