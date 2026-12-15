@@ -11,7 +11,8 @@ The owner has no coding background: explain changes in plain language in every P
 
 ## How work is done (non-negotiable)
 - Never push to `main`. `main` is protected: every change goes on a new branch and a pull request.
-  The owner reviews the preview and merges. Never merge yourself.
+  The owner reviews the preview. Merge only after the owner has explicitly said yes in chat for that
+  specific pull request.
 - One commit per item, with a clear message. Tests/build must pass (`npm run build`).
 - Every push to `main` deploys to production (Cloudflare Workers Builds). Every other branch gets a
   preview build at `<branch>-maritime-treaties-atlas.shaltootm.workers.dev`. Post that URL in the PR.
