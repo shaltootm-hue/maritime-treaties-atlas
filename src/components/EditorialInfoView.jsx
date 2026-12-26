@@ -168,6 +168,25 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
                 </a>
                 ). It is not funded by anyone and is not affiliated with any organization.
               </p>
+              <p>
+                General contact:{' '}
+                <a
+                  href="mailto:contact@maritimetreaties.org"
+                  className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  contact@maritimetreaties.org
+                </a>
+                . To report a data error:{' '}
+                <a
+                  href="mailto:corrections@maritimetreaties.org"
+                  className="underline underline-offset-4 hover:opacity-80 transition-opacity"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  corrections@maritimetreaties.org
+                </a>
+                .
+              </p>
             </section>
 
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>

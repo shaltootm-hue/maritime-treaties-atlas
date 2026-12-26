@@ -456,7 +456,8 @@ function renderAboutBody() {
   </section>
   <section style="margin-bottom:1.5rem;">
     <h2 style="font-size:1.25rem;font-weight:700;">Who runs this site</h2>
-    <p>The Maritime Treaties Atlas is a personal project by Mohamed Shaltoot. It is not funded by anyone and is not affiliated with the IMO, the United Nations, or any government or organization.</p>
+    <p>The Maritime Treaties Atlas is a personal project by Mohamed Shaltoot (LinkedIn: <a href="https://www.linkedin.com/in/shaltootm/" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:underline;">https://www.linkedin.com/in/shaltootm/</a>). It is not funded by anyone and is not affiliated with the IMO, the United Nations, or any government or organization.</p>
+    <p>General contact: <a href="mailto:contact@maritimetreaties.org" style="color:var(--primary);text-decoration:underline;">contact@maritimetreaties.org</a>. To report a data error: <a href="mailto:corrections@maritimetreaties.org" style="color:var(--primary);text-decoration:underline;">corrections@maritimetreaties.org</a>.</p>
   </section>
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;">How this site was built</h2>
