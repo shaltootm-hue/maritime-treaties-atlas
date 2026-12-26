@@ -48,20 +48,19 @@ The site runs on **Cloudflare Workers** using Static Assets with a Worker entryp
 
 ---
 
-## Updating Data (Pull Request Workflow)
+## Updating Data (Manual Workbook + Pull Request Workflow)
 
-IMO's `x-Status.xlsx` workbook is **never committed** to this repository. Instead, `.github/workflows/update-data.yml` downloads it on demand and opens a pull request for review:
+IMO's `x-Status.xlsx` workbook is **never committed** to this repository and no code downloads it automatically. Each month:
 
-- **Monthly automatic run:** Runs on the 1st of every month at 06:00 UTC.
-  1. Downloads IMO's official `x-Status.xlsx` to a temporary file, validates and parses it, then deletes it.
-  2. Scrapes the latest UN Treaty Collection Chapter XXI tables (`treaties.un.org`).
-  3. If `src/data/maritimeData.json` changed, generates a Markdown changes report with `scripts/diff_data.py` (new "as of" dates, totals before/after, per-treaty new parties/denunciations/removals, and any unmatched UN state names) and opens a PR from branch `data-update-YYYY-MM-DD`.
-  4. If nothing changed, the workflow exits without opening a PR.
-- **Manual run (no coding required):** Go to **Actions → Update Maritime Treaties Data → Run workflow**. An optional `xlsx_url` input lets you supply an alternate workbook URL if IMO ever moves the file.
-- **Local fallback:** To run the script locally with a downloaded workbook, use:
-  ```bash
-  python3 scripts/update_data.py --xlsx /path/to/x-Status.xlsx
-  ```
+1. The owner downloads the IMO Status of Treaties workbook (`x-Status.xlsx`) by hand and gives its local file path to the coding agent.
+2. On a new branch, the agent runs the update script against that local file (which validates the workbook, parses it, and fetches the latest UN Treaty Collection Chapter XXI tables) and generates a Markdown changes report:
+   ```bash
+   python3 scripts/update_data.py --xlsx /path/to/x-Status.xlsx
+   python3 scripts/diff_data.py <old-maritimeData.json> src/data/maritimeData.json > changes.md
+   ```
+3. The agent opens a pull request with the changes report.
+4. Claude reviews the pull request and preview.
+5. The owner approves and merges.
 
 ---
 
