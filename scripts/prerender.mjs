@@ -15,6 +15,7 @@ import {
   getTreatyDescription,
   getTreatyTitle,
 } from '../src/utils/seoMeta.js';
+import { TREATY_METADATA_OVERRIDES } from '../src/utils/treatyMetadataOverrides.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -344,11 +345,21 @@ function renderTreatyBody(conv) {
   <p style="color:var(--text-muted);">No denunciations recorded.</p>
 </section>`;
 
+  const override = TREATY_METADATA_OVERRIDES[conv.i];
+  const dateParts = [];
+  if (override?.adopted) dateParts.push(`Adopted: ${override.adopted}`);
+  if (override?.inForce) dateParts.push(`In force: ${override.inForce}`);
+  const summaryBlock = override
+    ? `${dateParts.length > 0 ? `<p style="margin:0 0 0.75rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(dateParts.join(' · '))}</p>` : ''}
+  ${override.summary ? `<p style="margin:0 0 1rem;">${escapeHtml(override.summary)}</p>` : ''}`
+    : '';
+
   return `
 <article>
   <h1 style="font-size:2rem;font-weight:700;margin:0 0 0.5rem;">${escapeHtml(conv.short)}</h1>
   <p style="margin:0 0 0.75rem;color:var(--text-muted);">${escapeHtml(conv.title)}</p>
   <p style="margin:0 0 0.5rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(conv.c)} · ${escapeHtml(conv.o)}</p>
+  ${summaryBlock}
   <p style="margin:0 0 1rem;">${conv.ratified} ${conv.ratified === 1 ? 'party' : 'parties'}, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${PARTY_ELIGIBLE_COUNT} States and regional organizations tracked).</p>
   ${assocLine}
   <section>
