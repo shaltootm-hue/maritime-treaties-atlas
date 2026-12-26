@@ -52,16 +52,16 @@
 - **Pre-rendering & SEO (`scripts/prerender.mjs` + `src/utils/seoMeta.js`):**
   - Runs automatically after `vite build` to generate 271 static HTML pages (`dist/state/<slug>/index.html`, `dist/treaty/<slug>/index.html`, `dist/states/index.html`, `dist/treaties/index.html`, `dist/about/index.html`, `dist/methodology/index.html`, `dist/legal/index.html`, and prerendered `dist/index.html`) with page-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph/Twitter tags, and JSON-LD (`Dataset` on home, `BreadcrumbList` on state and treaty pages).
   - Generates `dist/sitemap.xml` (271 canonical URLs, no `?view=` URLs) using the later of `asOfIMO`/`asOfUN` for data pages and build date for institutional pages.
-- **Automated Data Pipeline:**
-  - `scripts/update_data.py` — Zero-dependency Python 3 script that downloads IMO's `x-Status.xlsx` to a temporary file outside the repo (with `--xlsx <path>` local fallback and `--xlsx-url <url>` override), validates ZIP + worksheet structure, parses it, deletes the temp file, and scrapes live UN Treaty Collection Chapter XXI tables (`XXI-6` UNCLOS, `XXI-6-a` Part XI, `XXI-7` Fish Stocks, `XXI-10` BBNJ). Fails loudly if download fails; never falls back silently.
+- **Manual Data Pipeline (no automatic IMO downloads):**
+  - Each month, the owner downloads IMO's `x-Status.xlsx` workbook by hand and gives its local path to the coding agent. The agent runs `scripts/update_data.py --xlsx <path>` and `scripts/diff_data.py` on a branch and opens a PR with the changes report; Claude reviews; the owner approves.
+  - `scripts/update_data.py` — Zero-dependency Python 3 script that requires `--xlsx <local path>`, validates ZIP + worksheet structure, parses the local workbook, and scrapes live UN Treaty Collection Chapter XXI tables (`XXI-6` UNCLOS, `XXI-6-a` Part XI, `XXI-7` Fish Stocks, `XXI-10` BBNJ).
   - `scripts/diff_data.py` — Compares old vs. new `maritimeData.json` and emits a Markdown changes report (as-of dates, totals before/after, per-treaty new parties/denunciations/removals, unmatched UN state names).
-  - `.github/workflows/update-data.yml` — Runs on the 1st of every month at 06:00 UTC or manually via `workflow_dispatch` (optional `xlsx_url` input). If `src/data/maritimeData.json` changes, opens a pull request from branch `data-update-YYYY-MM-DD` with the diff report; never commits straight to `main`.
 
 ---
 
 ## 5. Decisions (15 Dec 2026)
 - **PR-only workflow:** `main` is protected; all code and data changes arrive via branches and pull requests with Cloudflare Workers preview deployments (`<branch>-maritime-treaties-atlas.shaltootm.workers.dev`), reviewed and merged by the owner.
-- **IMO workbook downloaded, not committed:** `data/x-Status.xlsx` removed from git and gitignored; downloaded on demand from IMO's fixed URL during data refreshes (with `--xlsx` local fallback).
+- **IMO workbook downloaded manually, never committed:** `data/x-Status.xlsx` is removed from git and gitignored; no code or GitHub workflow downloads from IMO. The owner downloads it by hand each month and passes the local path via `--xlsx`.
 - **MIT licence for code:** Added `LICENSE` (MIT, source code only; official IMO/UN depositary records remain authoritative) and linked "open-source" mentions to the GitHub repo.
 - **Owner named on About:** Added "Who runs this site" (Mohamed Shaltoot, personal project, unfunded/unaffiliated) and "How this site was built" (developed with AI tools; owner makes decisions/corrections; data from official IMO/UN depositaries) to the About page, plus a footer link to sister site SAR Globe (`sarglobe.org`).
 - **Static pages & SEO:** Pre-rendered all 201 state pages, 64 treaty pages, 2 hub pages, 3 institutional pages, and home with owner-approved display names (`src/data/treatyNames.json`), clean trailing-slash URLs, Worker 301 legacy redirects and 404 handling, generated `dist/sitemap.xml`, dynamic `asOfIMO`/`asOfUN` dates, and `corrections@maritimetreaties.org` on Methodology and Legal Notice.

@@ -19,11 +19,10 @@ The owner has no coding background: explain changes in plain language in every P
 - When something important changes (structure, data flow, decisions), update PROJECT_MEMORY.md in the same PR.
 
 ## Data rules
-- Sources: IMO Status of Treaties workbook (`x-Status.xlsx`, downloaded from IMO by the data job, never
-  committed) and the UN Treaty Collection, Chapter XXI. The official depositary record always prevails.
+- Sources: IMO Status of Treaties workbook (`x-Status.xlsx`, downloaded by hand by the owner each month and never committed) and the UN Treaty Collection, Chapter XXI. No code may download from IMO. The official depositary record always prevails.
 - Signatories that have not ratified are not parties. Do not add "signed" statuses unless the owner asks.
 - Never commit downloaded official source files (spreadsheets, PDFs), secrets or tokens.
-- Data refreshes arrive as pull requests with a changes report; never commit data straight to `main`.
+- Monthly data routine: the owner downloads the workbook and gives its local path to the coding agent; the agent runs `scripts/update_data.py --xlsx <path>` and `scripts/diff_data.py` on a branch and opens a PR with the changes report; Claude reviews; the owner approves. Never commit data straight to `main`.
 - Every figure shown should carry its source and "as of" date.
 - Treaty display names live in `src/data/treatyNames.json` and are owner-approved; do not change them without the owner's OK.
 
