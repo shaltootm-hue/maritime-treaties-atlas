@@ -361,6 +361,7 @@ function renderTreatyBody(conv) {
   <p style="margin:0 0 0.5rem;font-size:0.875rem;color:var(--text-muted);">${escapeHtml(conv.c)} · ${escapeHtml(conv.o)}</p>
   ${summaryBlock}
   <p style="margin:0 0 1rem;">${conv.ratified} ${conv.ratified === 1 ? 'party' : 'parties'}, ${conv.denounced} denounced, ${conv.notParty} not a party (out of ${PARTY_ELIGIBLE_COUNT} States and regional organizations tracked).</p>
+  <p style="margin:0 0 1rem;font-size:0.9375rem;color:var(--text-muted);">This page lists parties (States and organizations bound by the treaty). Signature alone does not make a State a party, so signatories are not counted.</p>
   ${assocLine}
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;margin:1.5rem 0 0.5rem;">Parties (${parties.length})</h2>

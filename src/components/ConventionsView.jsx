@@ -572,6 +572,11 @@ function TreatyDetail({
               <span className="tabular-nums">{PARTY_ELIGIBLE_COUNT} STATES &amp; REGIONAL ORGS</span>
             </div>
           </div>
+
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            This page lists parties (States and organizations bound by the treaty). Signature alone does not make a
+            State a party, so signatories are not counted.
+          </p>
         </section>
 
         {/* Section 3: Parties & Ratification Ledger */}
