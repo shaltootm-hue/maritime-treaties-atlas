@@ -366,23 +366,6 @@ export default function App() {
     }
   }
 
-  function handleQuickJump(item) {
-    if (item.type === 'treaty') {
-      launchAtlas(() => {
-        setMapMode('convention');
-        setMapConvIdx(item.convIdx);
-        setMapEntityIdx(null);
-      });
-    } else {
-      const found = ENTITIES.find((e) => e.name === item.name);
-      if (found) {
-        launchAtlas(() => {
-          setMapEntityIdx(found.idx);
-        });
-      }
-    }
-  }
-
   function handleCopyDeepLink() {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href).catch(() => {});
@@ -872,21 +855,37 @@ export default function App() {
                     <span className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
                       Quick jump:
                     </span>
-                    {QUICK_JUMPS.map((item) => (
-                      <button
-                        type="button"
-                        key={item.label}
-                        onClick={() => handleQuickJump(item)}
-                        className="px-2.5 py-0.5 rounded-full border font-mono text-xs cursor-pointer transition-colors hover:opacity-80"
-                        style={{
-                          backgroundColor: 'var(--surface)',
-                          borderColor: 'var(--border)',
-                          color: 'var(--primary)',
-                        }}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
+                    {QUICK_JUMPS.map((item) => {
+                      const isTreaty = item.type === 'treaty';
+                      const conv = isTreaty ? CONVENTIONS[item.convIdx] : null;
+                      const ent = !isTreaty ? ENTITIES.find((e) => e.name === item.name) : null;
+                      const href = isTreaty ? `/treaty/${conv.slug}/` : ent ? `/state/${ent.slug}/` : '#';
+                      return (
+                        <a
+                          key={item.label}
+                          href={href}
+                          onClick={(e) => {
+                            if (isModifiedClick(e)) return;
+                            e.preventDefault();
+                            if (isTreaty && conv) {
+                              setSelectedConvIdx(conv.i);
+                              setTab('conventions');
+                            } else if (ent) {
+                              setSelectedEntityIdx(ent.idx);
+                              setTab('states');
+                            }
+                          }}
+                          className="px-2.5 py-0.5 rounded-full border font-mono text-xs cursor-pointer transition-colors hover:opacity-80 no-underline"
+                          style={{
+                            backgroundColor: 'var(--surface)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--primary)',
+                          }}
+                        >
+                          {item.label}
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
 
