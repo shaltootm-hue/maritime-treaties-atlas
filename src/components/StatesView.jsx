@@ -11,7 +11,171 @@ import {
 } from '../utils/maritimeStore';
 import { AgencyBadge } from './Badges';
 
+function isModifiedClick(e) {
+  return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+}
+
+function StatesHub({ onSelectEntity }) {
+  const [query, setQuery] = useState('');
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const sorted = [...ENTITIES]
+      .filter((e) => {
+        if (!q) return true;
+        return e.name.toLowerCase().includes(q) || e.typeLabel.toLowerCase().includes(q);
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const map = new Map();
+    for (const e of sorted) {
+      const letter = e.name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .charAt(0)
+        .toUpperCase();
+      if (!map.has(letter)) map.set(letter, []);
+      map.get(letter).push(e);
+    }
+    return [...map.entries()];
+  }, [query]);
+
+  const visibleCount = useMemo(
+    () => grouped.reduce((sum, [, list]) => sum + list.length, 0),
+    [grouped]
+  );
+
+  return (
+    <div className="space-y-6 min-w-0">
+      <header className="pb-6 border-b space-y-4" style={{ borderColor: 'var(--border)' }}>
+        <div className="space-y-2 min-w-0">
+          <div
+            className="text-xs font-mono uppercase tracking-wide"
+            style={{ color: 'var(--secondary)' }}
+          >
+            Directory · {ENTITIES.length} Jurisdictions
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight text-balance">
+            All States and entities
+          </h1>
+          <p className="text-base leading-relaxed max-w-prose" style={{ color: 'var(--text-muted)' }}>
+            Maritime treaty participation status across {ENTITIES.length} States, IMO Associate Members, and regional
+            organizations.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div
+            className="flex items-center gap-2 w-full sm:max-w-md px-3 py-2 rounded-lg border"
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            <Search
+              className="w-4 h-4 shrink-0"
+              style={{ color: 'var(--text-muted)' }}
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Filter States and entities"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter States and entities..."
+              className="w-full min-w-0 border-0 bg-transparent text-sm focus:outline-none py-0.5"
+              style={{ color: 'var(--text)' }}
+            />
+          </div>
+          <span
+            className="text-xs font-mono tabular-nums shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            Showing {visibleCount} of {ENTITIES.length} States and entities
+          </span>
+        </div>
+      </header>
+
+      {grouped.length > 0 ? (
+        <div className="space-y-5">
+          {grouped.map(([letter, list]) => (
+            <section key={letter} className="folio-card overflow-hidden">
+              <div
+                className="px-4 sm:px-5 py-2.5 border-b flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wide"
+                style={{
+                  backgroundColor: 'var(--surface-low)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                <h2 className="font-bold m-0 text-sm" style={{ color: 'var(--text)' }}>
+                  {letter}
+                </h2>
+                <span className="tabular-nums font-bold" style={{ color: 'var(--primary)' }}>
+                  {list.length}
+                </span>
+              </div>
+              <ul className="p-3 sm:p-4 m-0 list-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1">
+                {list.map((e) => (
+                  <li key={e.idx} className="min-w-0">
+                    <a
+                      href={`/state/${e.slug}/`}
+                      onClick={(ev) => {
+                        if (isModifiedClick(ev)) return;
+                        ev.preventDefault();
+                        onSelectEntity(e.idx);
+                      }}
+                      className="flex items-baseline justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-[var(--surface-low)] transition-colors no-underline min-w-0"
+                    >
+                      <span
+                        className="font-headline text-sm font-semibold break-words min-w-0"
+                        style={{ color: 'var(--primary)' }}
+                      >
+                        {e.name}
+                      </span>
+                      <span
+                        className="text-xs font-mono tabular-nums shrink-0"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        ({e.ratified}/{TOTAL_CONVS})
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div
+          className="folio-card p-8 text-center text-sm font-mono"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          No States or entities match &ldquo;{query.trim()}&rdquo;.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function StatesView({
+  selectedEntityIdx,
+  setSelectedEntityIdx,
+  onCompareState,
+  onViewStateOnMap,
+  onJumpConvention,
+}) {
+  if (selectedEntityIdx === null || selectedEntityIdx === undefined || !ENTITIES[selectedEntityIdx]) {
+    return <StatesHub onSelectEntity={setSelectedEntityIdx} />;
+  }
+  return (
+    <StateDetail
+      selectedEntityIdx={selectedEntityIdx}
+      setSelectedEntityIdx={setSelectedEntityIdx}
+      onCompareState={onCompareState}
+      onViewStateOnMap={onViewStateOnMap}
+      onJumpConvention={onJumpConvention}
+    />
+  );
+}
+
+function StateDetail({
   selectedEntityIdx,
   setSelectedEntityIdx,
   onCompareState,
@@ -21,7 +185,7 @@ export default function StatesView({
   const [convStatusFilter, setConvStatusFilter] = useState('ALL');
   const [convSearch, setConvSearch] = useState('');
 
-  const sel = ENTITIES[selectedEntityIdx] || ENTITIES[0];
+  const sel = ENTITIES[selectedEntityIdx];
 
   const sortedEntitiesAlpha = useMemo(
     () => [...ENTITIES].sort((a, b) => a.name.localeCompare(b.name)),

@@ -31,7 +31,9 @@ import {
 } from './utils/maritimeStore';
 import {
   HOME_TITLE,
+  HUB_TITLES,
   INFO_TITLES,
+  SITE_ORIGIN,
   getStateTitle,
   getTreatyTitle,
 } from './utils/seoMeta';
@@ -127,7 +129,7 @@ function readInitialURLState() {
 
   return {
     tab: initialTab,
-    treatyIdx: treaty?.i,
+    treatyIdx: treaty?.i ?? null,
     entityIdx: ent?.idx ?? null,
     mapMode: mode === 'heatmap' ? 'heatmap' : 'convention',
     compareIds,
@@ -164,10 +166,8 @@ export default function App() {
   const [mapHeatmapCat, setMapHeatmapCat] = useState('ALL');
   const [mapEntityIdx, setMapEntityIdx] = useState(initial.entityIdx);
 
-  const [selectedEntityIdx, setSelectedEntityIdx] = useState(
-    initial.entityIdx ?? ENTITIES.find((e) => e.name === 'Norway')?.idx ?? 0
-  );
-  const [selectedConvIdx, setSelectedConvIdx] = useState(initial.treatyIdx ?? 0);
+  const [selectedEntityIdx, setSelectedEntityIdx] = useState(initial.entityIdx ?? null);
+  const [selectedConvIdx, setSelectedConvIdx] = useState(initial.treatyIdx ?? null);
   const [compareIds, setCompareIds] = useState(
     initial.compareIds ??
       ['Panama', 'Liberia', 'Marshall Islands', 'Singapore']
@@ -198,13 +198,17 @@ export default function App() {
       isPopStateRef.current = true;
       setTab(next.tab || 'home');
       if (next.mapMode) setMapMode(next.mapMode);
-      if (next.treatyIdx !== undefined) {
+      if (next.treatyIdx !== null && next.treatyIdx !== undefined) {
         setMapConvIdx(next.treatyIdx);
         setSelectedConvIdx(next.treatyIdx);
+      } else if (next.tab === 'conventions') {
+        setSelectedConvIdx(null);
       }
       if (next.entityIdx !== null && next.entityIdx !== undefined) {
         setMapEntityIdx(next.entityIdx);
         setSelectedEntityIdx(next.entityIdx);
+      } else if (next.tab === 'states') {
+        setSelectedEntityIdx(null);
       } else if (next.tab === 'map') {
         setMapEntityIdx(null);
       }
@@ -214,30 +218,48 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Sync deep-link URL and document title whenever key navigation state changes
+  // Sync deep-link URL, document title, and canonical link whenever navigation state changes
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const activeTabObj = TABS.find((t) => t.id === tab);
 
     let nextTitle = HOME_TITLE;
     let newUrl = '/';
+    let canonicalPath = '/';
 
-    if (tab === 'states' && ENTITIES[selectedEntityIdx]) {
-      const ent = ENTITIES[selectedEntityIdx];
-      nextTitle = getStateTitle(ent.name);
-      newUrl = `/state/${ent.slug}/`;
-    } else if (tab === 'conventions' && CONVENTIONS[selectedConvIdx]) {
-      const conv = CONVENTIONS[selectedConvIdx];
-      nextTitle = getTreatyTitle(conv.short);
-      newUrl = `/treaty/${conv.slug}/`;
+    if (tab === 'states') {
+      if (selectedEntityIdx !== null && ENTITIES[selectedEntityIdx]) {
+        const ent = ENTITIES[selectedEntityIdx];
+        nextTitle = getStateTitle(ent.name);
+        newUrl = `/state/${ent.slug}/`;
+        canonicalPath = newUrl;
+      } else {
+        nextTitle = HUB_TITLES.states;
+        newUrl = '/states/';
+        canonicalPath = '/states/';
+      }
+    } else if (tab === 'conventions') {
+      if (selectedConvIdx !== null && CONVENTIONS[selectedConvIdx]) {
+        const conv = CONVENTIONS[selectedConvIdx];
+        nextTitle = getTreatyTitle(conv.short);
+        newUrl = `/treaty/${conv.slug}/`;
+        canonicalPath = newUrl;
+      } else {
+        nextTitle = HUB_TITLES.treaties;
+        newUrl = '/treaties/';
+        canonicalPath = '/treaties/';
+      }
     } else if (INFO_TITLES[tab]) {
       nextTitle = INFO_TITLES[tab];
       newUrl = `/${tab}/`;
+      canonicalPath = newUrl;
     } else if (tab === 'home') {
       nextTitle = HOME_TITLE;
       newUrl = '/';
+      canonicalPath = '/';
     } else {
       nextTitle = activeTabObj ? `${activeTabObj.label} | Maritime Treaties Atlas` : HOME_TITLE;
+      canonicalPath = '/';
       const params = new URLSearchParams();
       params.set('view', tab);
       if (tab === 'map') {
@@ -258,6 +280,10 @@ export default function App() {
     }
 
     document.title = nextTitle;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', `${SITE_ORIGIN}${canonicalPath}`);
+    }
 
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (currentUrl !== newUrl) {
@@ -270,6 +296,15 @@ export default function App() {
     hasMountedRef.current = true;
     isPopStateRef.current = false;
   }, [tab, mapMode, mapConvIdx, mapEntityIdx, selectedEntityIdx, selectedConvIdx, compareIds]);
+
+  function navigateToTab(nextTab) {
+    if (nextTab === 'states') {
+      setSelectedEntityIdx(null);
+    } else if (nextTab === 'conventions') {
+      setSelectedConvIdx(null);
+    }
+    setTab(nextTab);
+  }
 
   const omniResults = useMemo(() => {
     const q = omniQuery.trim().toLowerCase();
@@ -491,7 +526,7 @@ export default function App() {
                   onClick={(e) => {
                     if (isModifiedClick(e)) return;
                     e.preventDefault();
-                    setTab(t.id);
+                    navigateToTab(t.id);
                   }}
                   aria-current={active ? 'page' : undefined}
                   className="inline-flex items-center gap-1.5 h-full text-sm font-bold whitespace-nowrap transition-colors cursor-pointer border-b-2 no-underline"
@@ -589,7 +624,7 @@ export default function App() {
                     onClick={(e) => {
                       if (isModifiedClick(e)) return;
                       e.preventDefault();
-                      setTab(t.id);
+                      navigateToTab(t.id);
                       setMobileMenuOpen(false);
                     }}
                     aria-current={active ? 'page' : undefined}
@@ -874,7 +909,7 @@ export default function App() {
                     onClick={(e) => {
                       if (isModifiedClick(e)) return;
                       e.preventDefault();
-                      setTab('conventions');
+                      navigateToTab('conventions');
                     }}
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-bold border cursor-pointer transition-colors hover:opacity-85 no-underline"
                     style={{
@@ -972,7 +1007,7 @@ export default function App() {
                   onClick={(e) => {
                     if (isModifiedClick(e)) return;
                     e.preventDefault();
-                    setTab('conventions');
+                    navigateToTab('conventions');
                   }}
                   className="inline-flex items-center gap-1.5 text-sm font-bold cursor-pointer transition-opacity hover:opacity-80 shrink-0 no-underline"
                   style={{ color: 'var(--primary)' }}

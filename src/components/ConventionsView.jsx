@@ -18,6 +18,8 @@ import {
   getTreatyMetadata,
 } from '../utils/maritimeStore';
 
+import { AgencyBadge } from './Badges';
+
 const OUTLINE_ITEMS = [
   { id: 'treaty-overview', label: 'Overview & Metadata' },
   { id: 'treaty-summary', label: 'Ratification Summary' },
@@ -26,7 +28,168 @@ const OUTLINE_ITEMS = [
   { id: 'treaty-provisions', label: 'Key Provisions & Sources' },
 ];
 
+function isModifiedClick(e) {
+  return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+}
+
+function TreatiesHub({ onSelectTreaty }) {
+  const [query, setQuery] = useState('');
+
+  const grouped = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return CATEGORIES.map((cat) => {
+      const items = CONVENTIONS.filter((c) => {
+        if (c.c !== cat) return false;
+        if (!q) return true;
+        return (
+          c.short.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.rawName.toLowerCase().includes(q) ||
+          c.c.toLowerCase().includes(q) ||
+          c.o.toLowerCase() === q
+        );
+      });
+      return { cat, items };
+    }).filter((g) => g.items.length > 0);
+  }, [query]);
+
+  const visibleCount = useMemo(
+    () => grouped.reduce((sum, g) => sum + g.items.length, 0),
+    [grouped]
+  );
+
+  return (
+    <div className="space-y-6 min-w-0">
+      <header className="pb-6 border-b space-y-4" style={{ borderColor: 'var(--border)' }}>
+        <div className="space-y-2 min-w-0">
+          <div
+            className="text-xs font-mono uppercase tracking-wide"
+            style={{ color: 'var(--secondary)' }}
+          >
+            Treaty Index · {TOTAL_CONVS} Instruments
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight text-balance">
+            All {TOTAL_CONVS} maritime treaties
+          </h1>
+          <p className="text-base leading-relaxed max-w-prose" style={{ color: 'var(--text-muted)' }}>
+            {CONVENTIONS.filter((c) => c.o === 'IMO').length} IMO conventions, protocols, and amendments plus{' '}
+            {CONVENTIONS.filter((c) => c.o === 'UN').length} UN Law of the Sea instruments.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div
+            className="flex items-center gap-2 w-full sm:max-w-md px-3 py-2 rounded-lg border"
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+          >
+            <Search
+              className="w-4 h-4 shrink-0"
+              style={{ color: 'var(--text-muted)' }}
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Filter treaties"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter treaties by name, title, or IMO/UN..."
+              className="w-full min-w-0 border-0 bg-transparent text-sm focus:outline-none py-0.5"
+              style={{ color: 'var(--text)' }}
+            />
+          </div>
+          <span
+            className="text-xs font-mono tabular-nums shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            Showing {visibleCount} of {TOTAL_CONVS} treaties
+          </span>
+        </div>
+      </header>
+
+      {grouped.length > 0 ? (
+        <div className="space-y-6">
+          {grouped.map((group) => (
+            <section key={group.cat} className="folio-card overflow-hidden">
+              <div
+                className="px-4 sm:px-5 py-3 border-b flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-wide"
+                style={{
+                  backgroundColor: 'var(--surface-low)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                <h2 className="font-bold m-0 text-xs break-words min-w-0" style={{ color: 'var(--text)' }}>
+                  {group.cat}
+                </h2>
+                <span className="tabular-nums font-bold shrink-0" style={{ color: 'var(--primary)' }}>
+                  {group.items.length}
+                </span>
+              </div>
+              <ul className="divide-y m-0 p-0 list-none" style={{ borderColor: 'var(--border)' }}>
+                {group.items.map((c) => (
+                  <li key={c.i} style={{ borderColor: 'color-mix(in oklab, var(--border) 60%, transparent)' }}>
+                    <a
+                      href={`/treaty/${c.slug}/`}
+                      onClick={(ev) => {
+                        if (isModifiedClick(ev)) return;
+                        ev.preventDefault();
+                        onSelectTreaty(c.i);
+                      }}
+                      className="px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 transition-colors hover:bg-[var(--surface-low)] no-underline text-inherit min-w-0"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <AgencyBadge org={c.o} />
+                        <span className="font-headline text-sm sm:text-base font-semibold break-words min-w-0" style={{ color: 'var(--primary)' }}>
+                          {c.short}
+                        </span>
+                      </span>
+                      <span
+                        className="text-xs font-mono tabular-nums pl-9 sm:pl-0 shrink-0"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {c.ratified} {c.ratified === 1 ? 'party' : 'parties'}
+                        {c.denounced > 0 ? ` · ${c.denounced} denounced` : ''}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div
+          className="folio-card p-8 text-center text-sm font-mono"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          No treaties match &ldquo;{query.trim()}&rdquo;.
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ConventionsView({
+  selectedConvIdx,
+  setSelectedConvIdx,
+  onViewConvOnMap,
+  onOpenCompare,
+  onJumpEntity,
+}) {
+  if (selectedConvIdx === null || selectedConvIdx === undefined || !CONVENTIONS[selectedConvIdx]) {
+    return <TreatiesHub onSelectTreaty={setSelectedConvIdx} />;
+  }
+  return (
+    <TreatyDetail
+      selectedConvIdx={selectedConvIdx}
+      setSelectedConvIdx={setSelectedConvIdx}
+      onViewConvOnMap={onViewConvOnMap}
+      onOpenCompare={onOpenCompare}
+      onJumpEntity={onJumpEntity}
+    />
+  );
+}
+
+function TreatyDetail({
   selectedConvIdx,
   setSelectedConvIdx,
   onViewConvOnMap,
@@ -38,7 +201,7 @@ export default function ConventionsView({
   const [entityStatus, setEntityStatus] = useState('x');
   const [entitySearch, setEntitySearch] = useState('');
 
-  const sel = CONVENTIONS[selectedConvIdx] || CONVENTIONS[0];
+  const sel = CONVENTIONS[selectedConvIdx];
   const meta = useMemo(() => getTreatyMetadata(sel), [sel]);
 
   const assocApplied = useMemo(
