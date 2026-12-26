@@ -290,7 +290,12 @@ export default function App() {
       if (!hasMountedRef.current || isPopStateRef.current) {
         window.history.replaceState(null, '', newUrl);
       } else {
+        const nextPathname = new URL(newUrl, window.location.origin).pathname;
+        const pathChanged = nextPathname !== window.location.pathname;
         window.history.pushState(null, '', newUrl);
+        if (pathChanged) {
+          window.scrollTo(0, 0);
+        }
       }
     }
     hasMountedRef.current = true;
