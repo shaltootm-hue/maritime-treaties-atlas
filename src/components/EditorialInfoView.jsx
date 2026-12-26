@@ -192,9 +192,9 @@ export default function EditorialInfoView({ page = 'about', onSelectPage, onBack
             <section className="space-y-3 pt-6 border-t" style={{ borderColor: 'var(--border)' }}>
               <h2 className="font-headline text-xl sm:text-2xl font-bold">How this site was built</h2>
               <p>
-                The site was developed with the help of AI tools. Decisions, sources and corrections are the
-                owner&apos;s. All treaty data comes from the official depositary records of the IMO and the United
-                Nations, not from the AI.
+                The site was developed with the help of AI tools: Claude (by Anthropic), and Gemini and Antigravity
+                (by Google). Decisions, sources and corrections are the owner&apos;s. All treaty data comes from the
+                official depositary records of the IMO and the United Nations, not from the AI.
               </p>
             </section>
           </>

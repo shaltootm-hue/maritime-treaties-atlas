@@ -461,7 +461,7 @@ function renderAboutBody() {
   </section>
   <section>
     <h2 style="font-size:1.25rem;font-weight:700;">How this site was built</h2>
-    <p>The site was developed with the help of AI tools. Decisions, sources and corrections are the owner's. All treaty data comes from the official depositary records of the IMO and the United Nations, not from the AI.</p>
+    <p>The site was developed with the help of AI tools: Claude (by Anthropic), and Gemini and Antigravity (by Google). Decisions, sources and corrections are the owner's. All treaty data comes from the official depositary records of the IMO and the United Nations, not from the AI.</p>
   </section>
 </article>`;
 }
